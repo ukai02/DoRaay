@@ -34,3 +34,5 @@ Start the server with PORT=4196 and run `node scenarios.mjs` in another terminal
 Results are suggestions. The comparison uses English labels and retains original excerpts. It may miss differences in scope, material specifications, negations and complex payments. No identity verification or automated legal conclusions. Both people should check the details themselves.
 
 For Sites, `node build-worker.mjs` embeds the same comparison and frontend into an adjacent DoRaay-site Worker starter. Configure SARVAM_API_KEY as a hosted secret.
+
+[Open the live demo](https://doraay-ukai.ample-2229.chatgpt.site) · Set DORAAY_URL to the hosted origin to run the same scenario checks there.

@@ -16,7 +16,7 @@ const cases=[
 let failures=0
 for(const [i,[a,b,k,want]] of cases.entries()){
  if(process.argv[2]&&Number(process.argv[2])!==i+1)continue
- const r=await fetch('http://127.0.0.1:4196/compare',{method:'POST',headers:{'X-DoRaay':'1'},body:JSON.stringify([a,b])})
+ const r=await fetch((process.env.DORAAY_URL||'http://127.0.0.1:4196')+'/compare?lang=en',{method:'POST',headers:{'X-DoRaay':'1'},body:JSON.stringify([a,b])})
  if(!r.ok)throw Error(await r.text())
  const rows=await r.json(),row=rows.find(x=>x.key===k)
  console.log(i+1,k,row.status,row.sides.map(x=>x?.value))
