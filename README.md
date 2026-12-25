@@ -44,3 +44,9 @@ Run `node --test guide.test.mjs` offline. With PORT=4206 run `node audio-check.m
 ## Cloudflare hosting
 
 Use Wrangler 4 with your own Worker name in wrangler.jsonc. Run `node build-worker.mjs`, then `wrangler deploy --secrets-file .env` from this directory with only SARVAM_API_KEY in the private .env file. The generated Worker embeds the web assets. Never commit the key. Cloudflare hosting and Sarvam API credits are separate.
+
+## Bilingual agreement card
+
+After all five topics match, read the card or expand the large-text version. If both people use one language, the second column is English (Hindi for two English speakers). Sarvam translates the agreed work description and nonstandard rate units. Amounts, percentages and dates are formatted locally. A translation failure blocks confirmation. Both people confirm on the same device before PNG export, text copy or native file sharing where supported. These are personal summaries with no identity check. The demo is labeled SAMPLE. Revisions clear both confirmations and invalidate the current export, but do not retract copies already shared.
+
+Run all offline tests with node --test. The illustration is an original SVG shipped with the Worker.

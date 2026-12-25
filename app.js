@@ -34,12 +34,12 @@ async function processClip(clip){
  clearClip()
  try{
    if(!clip){
-     status.textContent='Generating a fictional voice note with Bulbul…'
+     status.textContent='Creating a sample…'
      clip=await (await request('example')).blob()
    }
    audio.src=URL.createObjectURL(clip)
    audio.hidden=false
-   status.textContent='Transcribing with Saaras…'
+   status.textContent='Transcribing…'
    words.value=await (await request('transcribe',clip)).text()
    words.lang=lang.value
    $('#review').hidden=false
@@ -114,8 +114,11 @@ next.onclick=()=>{
  }
  window.scrollTo(0,0)
 }
+const welcome=$('#welcome')
+new MutationObserver(()=>{$('#reset').hidden=!welcome.hidden; $('.languages').hidden=welcome.hidden}).observe(welcome,{attributes:true})
 $('#reset').onclick=()=>location.reload()
 showPrompt()
+import {prepareCard,clearCard} from './card.mjs'
 import {revision} from './review.mjs'
 import {clarify} from './resolve.mjs'
 $('#quick').onclick=async()=>{
@@ -143,6 +146,7 @@ $('#quick').onclick=async()=>{
    if(notes.length||$('#welcome').hidden)return
    if(!pair[0].clip)$('#summary').before(element('p','Demo voice notes unavailable. Comparing the sample transcripts instead.'))
    notes.push(...pair)
+   demo=true
    $('#welcome').hidden=true
    $('article').hidden=false
    runComparison()
@@ -152,7 +156,7 @@ $('#begin').onclick=()=>{
  document.querySelectorAll('main > :is(small,h1,p,section:not(#editor))').forEach(e=>e.hidden=false)
  window.scrollTo(0,0)
 }
-let state={version:1,confirmed:[false,false]}, comparing=false
+let demo=false, state={version:1,confirmed:[false,false]}, comparing=false
 const names={work:'Work & quantity',price:'Price',materials:'Materials',advance:'Advance',deadline:'Finish date'}
 const labels={same:'✓ Matches',different:'↔ Different answers',missing:'○ Missing',unclear:'? Unclear'}
 function element(tag,text,cls){
@@ -198,22 +202,15 @@ function render(rows){
        row.status=same?'same':'different'
        row.response=response
        render(rows)
+       if(rows.every(r=>r.status==='same'))return $('#agreement').scrollIntoView({block:'start'})
        list.children[rows.indexOf(row)].scrollIntoView({block:'center'})
      })
      card.append(edit)
    }
    list.append(card)
  }
- $('#confirm').hidden=!!open.length
- updateConfirmation()
-}
-function updateConfirmation(){
- $('#confirmStatus').textContent=state.confirmed.every(Boolean)?'Both reviewed · version '+state.version:'Each person checks their own understanding.'
- document.querySelectorAll('#confirm button').forEach((btn,i)=>{
-   btn.disabled=state.confirmed[i]
-   btn.textContent=roles[i]+(state.confirmed[i]?' ✓':' · Confirm')
-   btn.onclick=()=>{state.confirmed[i]=true;updateConfirmation()}
- })
+ clearCard()
+ if(!open.length)prepareCard(rows,notes,state,demo)
 }
 function editNote(i,question='Review both accounts separately'){
  if(comparing)return
@@ -234,11 +231,12 @@ $('#save').onclick=()=>{
 $('#retry').onclick=runComparison
 async function runComparison(){
  if(comparing)return
+ clearCard()
  comparing=true
  $('#comparison').replaceChildren()
  $('#notes').replaceChildren()
- $('#retry').hidden=$('#confirm').hidden=true
- $('#summary').textContent='Sarvam 105B is checking each note separately…'
+ $('#retry').hidden=true
+ $('#summary').textContent='Comparing notes…'
  notes.forEach(({text,language,clip},i)=>{
    const box=element('div','','note'),p=element('p',text),btn=element('button','Edit '+roles[i].toLowerCase()+' note')
    p.lang=language

@@ -27,7 +27,7 @@ export async function guide(topic,lang,call,cache){
 export async function workAnswer(data,lang,call){
  const input=data?.answer?.trim()
  if(!input||input.length>160)throw Error('Invalid answer')
- const value=await translate(input,lang,'en',call)
+ const value=data.forCard===true?await translate(input,'en',lang,call):await translate(input,lang,'en',call)
  const digits=s=>s.match(/[0-9]+/g)?.join('|')||''
  if(digits(input)!==digits(value))throw Error('Quantity changed')
  return {value:value.toLowerCase().replace(/[.।]+$/,'').replace(/\s+/g,' ')}

@@ -4,29 +4,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DoRaay · Check a job together</title>
 <link rel="stylesheet" href="style.css">
-<header><b><i></i> DoRaay</b><button id="reset">Start over ↻</button></header>
+<header><b><i></i>DoRaay</b><span class="languages">हिन्दी　 /　 తెలుగు　 /　 EN</span><button id="reset" hidden>Start over ↻</button></header>
 <main>
 <div id="welcome">
 <div class="pitch">
-<small>हिन्दी　 తెలుగు　 ENGLISH</small>
+<small class="eyebrow">Two voices. One understanding.</small>
 <h1>Same price.<br><em>Different promises?</em></h1>
-<p>Tell DoRaay what you agreed to, one person at a time. Hear what needs clarifying in your own language before work begins.</p>
+<p>Compare two voice notes before work begins. Clear up differences in your own languages and share one agreement card.</p>
 <button class="primary" id="quick">Try the wardrobe demo →</button>
 <button id="begin">Start your own job</button>
 <p class="fine">No sign-in or microphone needed for the demo.</p>
 </div>
 <div class="example">
-<small>THE WARDROBE QUOTE　 /　 ₹45,000</small>
-<div class="bubble"><small>01　 HOMEOWNER　 /　 हिन्दी</small><p>“That includes the plywood.”</p><span>▂▅▇▃▅▂▆▅▂▇▅▃▂▃▆▅▃▅▂</span></div>
-<div class="bubble other"><small>02　 CARPENTER　 /　 తెలుగు</small><p>“That’s for labour alone.”</p><span>▂▅▂▆▃▅▇▂▇▅▃▂▆▃▅▂▅▃▂</span></div>
+<img src="scene.svg" width="580" height="365" alt="A homeowner and a carpenter discussing a wooden wardrobe">
+<strong class="quote">₹45,000</strong>
+<div class="bubble"><small>HOMEOWNER · हिन्दी</small><p>“That includes the plywood.”</p></div>
+<div class="bubble other"><small>CARPENTER · తెలుగు</small><p>“That’s for labour alone.”</p></div>
 <div class="ask">Who pays for the plywood?</div>
 </div>
+<div class="steps"><div><small>01　 SPEAK</small>Take turns on one phone.</div><div><small>02　 COMPARE</small>Hear what needs an answer.</div><div><small>03　 SHARE</small>Keep a copy in both languages.</div></div>
 </div>
-<small hidden>01 &nbsp; / &nbsp; 02 &nbsp; &nbsp; VOICE NOTES</small>
+<small hidden>01 &nbsp; / &nbsp; 03 &nbsp; &nbsp; VOICE NOTES</small>
 <h1 hidden>What did you agree on?</h1>
 <p hidden id="intro">Two voices. One understanding. Take turns on one phone. Each person describes the job in their own words.</p>
 <section hidden>
 <div id="who"></div>
+<p class="privacy">Record with permission. Avoid personal details.</p>
 <label for="lang">Speaking language</label>
 <select id="lang"><option value="hi">हिन्दी · Hindi</option><option value="te">తెలుగు · Telugu</option><option value="en">English</option></select>
 <h2 id="prompt"></h2>
@@ -40,12 +43,12 @@
 <button id="next" class="primary"></button></div>
 </section>
 <article hidden>
-<small>02 &nbsp; / &nbsp; 02 &nbsp; &nbsp; SARVAM 105B</small>
+<small>02 &nbsp; / &nbsp; 03 &nbsp; &nbsp; COMPARE NOTES</small>
 <h1>Do we agree?</h1>
 <p id="summary" role="status"></p>
 <button id="retry" hidden>Try again</button>
 <div id="comparison"></div>
-<section id="confirm" hidden><strong id="confirmStatus"></strong><button>Customer</button><button>Worker</button></section>
+<section id="agreement" hidden><small>03　 /　 03　　AGREEMENT CARD</small><h2>Check your shared terms</h2><div id="preview"></div><div id="confirm" hidden><strong id="confirmStatus"></strong><button>Customer</button><button>Worker</button></div><div id="export" hidden><button class="primary" id="download">Download PNG ↓</button><button id="share">Share card ↗</button><button id="copy">Copy text</button></div><p role="status" id="notice"></p></section>
 <h2>Original notes</h2><div id="notes"></div>
 <p>Check the interpretation together. This review does not verify identity or create a signature.</p>
 </article>
@@ -56,7 +59,7 @@
 <p>Each person should revise their own note. Saving discards individual clarifications and resets both confirmations.</p>
 <button id="save" class="primary">Compare again</button><button id="cancel">Cancel</button>
 </section>
-<footer>Only record with permission. Sarvam AI processes audio, notes and work answers for transcription, translation and comparison. Avoid personal details. This app keeps notes in this tab until reset or refresh.</footer>
+<footer>Powered by Sarvam AI</footer>
 </main>
 <script type="module" src="app.js"></script>
 </html>

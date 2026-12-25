@@ -25,6 +25,10 @@ async function sarvam(path, body) {
 const assets={'/':'index.html','/review.mjs':'review.mjs','/app.js':'app.js','/style.css':'style.css'}
 const types={'/':'text/html','/review.mjs':'text/javascript','/app.js':'text/javascript','/style.css':'text/css'}
 let requests=[]
+assets['/scene.svg']='scene.svg'
+types['/scene.svg']='image/svg+xml'
+assets['/card.mjs']='card.mjs'
+types['/card.mjs']='text/javascript'
 assets['/resolve.mjs']='resolve.mjs'
 types['/resolve.mjs']='text/javascript'
 createServer(async(req,res)=>{

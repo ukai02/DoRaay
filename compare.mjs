@@ -57,7 +57,7 @@ function explicit(key,text){
    }
  }
  if(key==='materials'){
-   const out=/labou?r (?:only|alone)|(?:customer|owner) (?:supplies|buys)|(?:plywood|materials?) (?:excluded|extra|not included)|కూలీ మాత్రమే|सिर्फ मजदूरी/i.exec(text)
+   const out=/labou?r (?:only|alone)|(?:customer|owner) (?:supplies|buys)|(?:plywood|materials?) (?:excluded|extra|not included)|కూల[ిీ] మాత్రమే|सिर्फ मजदूरी/i.exec(text)
    const inc=/\b(?:including|includes) (?:plywood|materials?)|(?:plywood|materials?) (?:is |are )?included|प्लाईवुड और म(?:ज़?|ज़)दूरी दोनों शामिल(?!\s+नहीं)/i.exec(text)
    if(out||inc)return match(out||inc,out&&inc?'?':out?'excluded':'included')
  }

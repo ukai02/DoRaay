@@ -2,7 +2,7 @@ const {pathname,searchParams}=new URL(req.url),lang=searchParams.get('lang')
 function send(v,s=200,type='text/plain'){return new Response(v,{status:s,headers:{'content-type':type+'; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}})}
 if(req.method==='GET'){
  const path=pathname==='/'?'/index.html':pathname
- return Object.hasOwn(assets,path)?send(assets[path],200,path.endsWith('.html')?'text/html':path.endsWith('.css')?'text/css':'text/javascript'):send('Missing',404)
+ return Object.hasOwn(assets,path)?send(assets[path],200,path.endsWith('.html')?'text/html':path.endsWith('.svg')?'image/svg+xml':path.endsWith('.css')?'text/css':'text/javascript'):send('Missing',404)
 }
 if(req.method!=='POST'||req.headers.get('x-doraay')!=='1'||!Object.hasOwn(examples,lang))return send('Invalid request',400)
 const ip=req.headers.get('cf-connecting-ip'),now=Date.now()

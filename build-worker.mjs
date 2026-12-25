@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 const read=n=>readFileSync(n,'utf8').replace(/^\uFEFF/,'')
-const assets=Object.fromEntries(['index.html','style.css','review.mjs','app.js','resolve.mjs'].map(n=>['/'+n,read(n)]))
+const assets=Object.fromEntries(['index.html','style.css','review.mjs','app.js','resolve.mjs','card.mjs','scene.svg'].map(n=>['/'+n,read(n)]))
 const server=read('server.mjs')
 const samples=server.slice(server.indexOf('const examples'),server.indexOf('const cache'))
 const api=server.slice(server.indexOf('async function sarvam'),server.indexOf('const assets')).replace('process.env.SARVAM_API_KEY','env.SARVAM_API_KEY')
