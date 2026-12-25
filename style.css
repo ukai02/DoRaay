@@ -17,4 +17,7 @@ button{font-size:15px;font-weight:650}header button,#sample{border:0}
 button:disabled{opacity:.55;cursor:wait}
 textarea{cursor:text}footer,#status{font-size:14px;color:#53675e;margin:18px 4px}
 #status:empty,[hidden]{display:none}
+.choices{display:flex;align-items:stretch;gap:6px}
+.choices button{padding:10px 5px;font-size:14px}
+#type{width:65%}
 .note{margin:14px 0;overflow-wrap:anywhere}

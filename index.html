@@ -15,11 +15,12 @@
 <select id="lang"><option value="hi">हिन्दी · Hindi</option><option value="te">తెలుగు · Telugu</option><option value="en">English</option></select>
 <h2 id="prompt"></h2>
 <button id="record" class="primary">● &nbsp; Record voice note</button>
-<button id="sample">Try a sample instead</button>
+<div class="choices"><button id="type">Type a note</button>
+<button id="sample">Try a sample instead</button></div>
 <p id="status" role="status"></p>
 <audio hidden controls></audio>
 <div id="review" hidden><label for="words">Check the words and amounts before continuing</label>
-<textarea id="words" rows="4"></textarea>
+<textarea id="words" rows="4" autocomplete="off" maxlength="2000"></textarea>
 <button id="next" class="primary"></button></div>
 </section>
 <article hidden><small>02 &nbsp; / &nbsp; 02 &nbsp; &nbsp; REVIEW</small><h1>Two accounts</h1>

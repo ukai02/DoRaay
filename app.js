@@ -22,7 +22,7 @@ function clearClip(){
  words.value=status.textContent=''
 }
 function busy(value){
- lang.disabled=sample.disabled=record.disabled=value
+ lang.disabled=sample.disabled=record.disabled=$('#type').disabled=next.disabled=words.disabled=value
 }
 async function request(path,body){
  const response=await fetch('/'+path+'?lang='+lang.value,{method:'POST',headers:{'X-DoRaay':'1'},body})
@@ -44,7 +44,10 @@ async function processClip(clip){
    words.lang=lang.value
    $('#review').hidden=false
    status.textContent='Transcript ready. Play the clip to check it.'
- }catch(e){status.textContent=e.message}
+ }catch(e){
+   status.textContent=e.message+' Type your note below to continue.'
+   openEditor()
+ }
  finally{busy(false)}
 }
 function stop(){
@@ -76,14 +79,29 @@ record.onclick=async()=>{
    },1000)
  }catch{
    stream?.getTracks().forEach(t=>t.stop())
-   status.textContent='Microphone unavailable. Allow access or try a sample.'
+   status.textContent='Microphone unavailable. Type your note below or try a sample.'
    busy(false)
+   openEditor()
  }
 }
+function openEditor(){
+ words.lang=lang.value
+ $('#review').hidden=false
+ if(!words.disabled) words.focus()
+}
+$('#type').onclick=openEditor
+words.oninput=()=>{status.textContent=''}
 sample.onclick=()=>processClip()
-lang.onchange=()=>{clearClip();showPrompt()}
+lang.onchange=()=>{
+ showPrompt()
+ words.lang=lang.value
+ if(!audio.hidden) status.textContent='Language changed. Check the existing note or record again.'
+}
 next.onclick=()=>{
- if(!words.value.trim()) return words.focus()
+ if(!words.value.trim()){
+   status.textContent='Please add a note before continuing.'
+   return words.focus()
+ }
  notes.push({text:words.value.trim(),language:lang.value})
  clearClip()
  if(notes.length===1){

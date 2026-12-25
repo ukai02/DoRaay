@@ -19,6 +19,8 @@ Use Node.js 22.13+ or 24, a modern browser and a [Sarvam API key](https://indus.
 - Sarvam Saaras v4 transcribes each clip. Edit the text before handing over the phone.
 - Review the two accounts manually. Automated comparison, translation and guided clarification are future work.
 
+Without a microphone or API key, choose **Type a note** for each participant. The typed path works locally. If speech recognition fails, listen to the available recording and enter the words yourself. Changing the language keeps the draft intact.
+
 Only use consenting speakers. Audio is sent to Sarvam for transcription. The local server caches fictional sample audio in memory and does not write recordings to disk. Reset or refresh to discard the notes. The handoff provides no authentication. This prototype is intended for local use only.
 
 ## Live integration check
