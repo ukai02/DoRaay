@@ -58,7 +58,7 @@ function explicit(key,text){
  }
  if(key==='materials'){
    const out=/labou?r (?:only|alone)|(?:customer|owner) (?:supplies|buys)|(?:plywood|materials?) (?:excluded|extra|not included)|కూలీ మాత్రమే|सिर्फ मजदूरी/i.exec(text)
-   const inc=/\b(?:including|includes) (?:plywood|materials?)|(?:plywood|materials?) (?:is |are )?included|प्लाईवुड और मजदूरी दोनों शामिल/i.exec(text)
+   const inc=/\b(?:including|includes) (?:plywood|materials?)|(?:plywood|materials?) (?:is |are )?included|प्लाईवुड और म(?:ज़?|ज़)दूरी दोनों शामिल(?!\s+नहीं)/i.exec(text)
    if(out||inc)return match(out||inc,out&&inc?'?':out?'excluded':'included')
  }
  if(key==='price'||key==='advance'){
@@ -69,7 +69,15 @@ function explicit(key,text){
    })
    const final=sums.at(-1)
    if(!final&&amounts.length&&key==='price')return null
-   if(!final)return
+   if(!final){
+     // Spoken Hindi fixed quotes. Leave rates, corrections and ranges to the model.
+     const fixed=/ के (बीस|तीस|चालीस|पैंतालीस|पचास|साठ|सत्तर|अस्सी|नब्बे) ह(?:ज़?|ज़)ार रुपये में /.exec(text)
+     if(key==='price'&&fixed&&!/\d|प्रति|फुट|लगभग|या |नहीं|एडवांस|अग्रिम/.test(text)&&text.match(/ह(?:ज़?|ज़)ार/g)?.length===1){
+       const thousands={'बीस':20,'तीस':30,'चालीस':40,'पैंतालीस':45,'पचास':50,'साठ':60,'सत्तर':70,'अस्सी':80,'नब्बे':90}
+       return {quote:fixed[0].trim(),value:thousands[fixed[1]]*1000+' total'}
+     }
+     return
+   }
    if(sums.length>1&&!/sorry|i mean|correction/i.test(text.slice(sums.at(-2).index,final.index)))return
    const amount=(final[1]||final[2]).replaceAll(',','')
    const unit=/\bper\s+((?:square )?\w+)|\/\s*(ft|day|hour)/i.exec(text)
