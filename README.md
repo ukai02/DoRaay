@@ -11,15 +11,15 @@ Use Node.js 22.13+ or 24, a modern browser and a [Sarvam API key](https://indus.
 1. Clone this repo and open its directory.
 2. Copy .env.example to .env and set SARVAM_API_KEY in that local file. Never publish it.
 3. Run `node --env-file=.env server.mjs`.
-4. Open http://127.0.0.1:4177 and click **Try a sample instead**. Check the Hindi transcript, pass the phone, try the Telugu sample and review both. English is also available.
+4. Open http://127.0.0.1:4177 and click **Try the wardrobe demo**. The demo generates and transcribes both samples. For individual inputs, choose **Start your own job**. English is also available.
 
 ## Comparing a job
 
 - Use a short microphone recording (up to 25 seconds in the UI) or generate a fictional example with Sarvam Bulbul v4 Flash.
 - Sarvam Saaras v4 transcribes each clip. Edit the text before handing over the phone.
-- Sarvam 105B extracts five terms separately for each note. We check excerpts against the original, normalize explicit quantities, amounts, units and dates, then compare. Review the original words and use Clarify together to edit and rerun. Both people can confirm only after all five rows match. Editing resets both confirmations.
+- Sarvam 105B extracts five terms separately for each note. We check excerpts against the original, normalize explicit quantities, amounts, units and dates, then compare. Review the original words and use Listen & answer to resolve one topic at a time. Both people can confirm only after all five rows match. Editing resets both confirmations.
 
-Without a microphone or API key, choose **Type a note** for each participant. The typed path works locally for note entry. AI comparison needs a configured key. If speech recognition fails, listen to the available recording and enter the words yourself. Changing the language keeps the draft intact.
+Without a microphone or API key, select **Start your own job**, then **Type a note** for each participant. The typed path works locally for note entry. AI comparison needs a configured key. If speech recognition fails, listen to the available recording and enter the words yourself. Changing the language keeps the draft intact.
 
 Only use consenting speakers. Audio goes to Sarvam for transcription and both notes go to Sarvam for comparison. The local server caches fictional sample audio in memory and does not write recordings to disk. Reset or refresh to discard the notes. The handoff provides no authentication. The local server listens on loopback. The hosted Worker uses basic per-instance demo limits, not a hard billing cap.
 
@@ -33,6 +33,14 @@ Start the server with PORT=4196 and run `node scenarios.mjs` in another terminal
 
 Results are suggestions. The comparison uses English labels and retains original excerpts. It may miss differences in scope, material specifications, negations and complex payments. No identity verification or automated legal conclusions. Both people should check the details themselves.
 
-For Sites, `node build-worker.mjs` embeds the same comparison and frontend into an adjacent DoRaay-site Worker starter. Configure SARVAM_API_KEY as a hosted secret.
+## Spoken clarification
 
-[Open the live demo](https://doraay-ukai.ample-2229.chatgpt.site) · Set DORAAY_URL to the hosted origin to run the same scenario checks there.
+[Open DoRaay on Cloudflare Workers](https://doraay-ukai.o-aay.workers.dev). Choose **Try the wardrobe demo** and select **Listen & answer** on the materials row. Play the Hindi question, select an answer, then pass the phone for the Telugu turn. Different selections keep the topic open. A new answer replaces the working value for that topic and invalidates earlier confirmations. Original notes remain visible. Editing the underlying notes clears all resolved topics.
+
+Sarvam Translate localizes English prompts for Hindi and Telugu. Bulbul synthesizes each question, including English. The server caches these fixed prompts and generated samples in memory. Work descriptions go to Sarvam Translate for English comparison. Numeric, date and choice answers stay in the browser. The app compares the translated work descriptions conservatively by exact normalized text. Answer by typing or selecting a value. A shared device cannot verify identity.
+
+Run `node --test guide.test.mjs` offline. With PORT=4206 run `node audio-check.mjs` for all 18 live question variants. Set DORAAY_URL to the hosted origin to run either live suite remotely. Run the suites at least a minute apart to respect per-instance demo limits.
+
+## Cloudflare hosting
+
+Use Wrangler 4 with your own Worker name in wrangler.jsonc. Run `node build-worker.mjs`, then `wrangler deploy --secrets-file .env` from this directory with only SARVAM_API_KEY in the private .env file. The generated Worker embeds the web assets. Never commit the key. Cloudflare hosting and Sarvam API credits are separate.

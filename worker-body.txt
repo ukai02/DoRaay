@@ -11,6 +11,12 @@ const recent=(usage.get(ip)||[]).filter(t=>now-t<60000)
 if(recent.length>=24||total>=500)return send('Demo limit reached. Try later.',429)
 usage.set(ip,[...recent,now]);total++
 try{
+ if(pathname==='/guide'){
+  const topic=searchParams.get('topic')
+  if(!Object.hasOwn(topics,topic))return send('Invalid topic',400)
+  return send(JSON.stringify(await guide(topic,lang,sarvam,cache)),200,'application/json')
+ }
+ if(pathname==='/answer')return send(JSON.stringify(await workAnswer(await req.json(),lang,sarvam)),200,'application/json')
  if(pathname==='/compare'){
   const notes=await req.json()
   if(!Array.isArray(notes)||notes.length!==2||notes.some(n=>typeof n!=='string'||!n.trim()||n.length>2000))return send('Invalid notes',400)

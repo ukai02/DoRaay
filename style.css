@@ -37,3 +37,31 @@ blockquote{font-size:14px;margin:5px 0;color:#53675e}
 #editor h2{margin:0 0 12px}
 #editor p{font-size:14px}
 @media(max-width:390px){.row{flex-wrap:wrap}.term{padding:12px}}
+main:has(#welcome:not([hidden])){max-width:1060px;margin:8vh auto}
+#welcome{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:5%;padding:25px 0}
+.pitch h1{font-size:clamp(42px,5vw,72px);letter-spacing:-.05em;margin:24px 0}
+em{color:#127560}
+.pitch p{max-width:420px;line-height:1.65}
+.pitch button{margin:4px 6px 4px 0}
+.pitch .fine,main:has(#welcome:not([hidden])) footer{font-size:13px;color:#516963}
+.example{background:#123f37;color:#fff9e9;border-radius:30px;padding:clamp(20px,3vw,42px);background-image:radial-gradient(#ffffff16 1px,transparent 1px);background-size:14px 14px}
+.bubble{margin:24px 8% 22px 0;padding:18px 20px;border-radius:18px 18px 18px 0;color:#143f37;background:#fffbef;transform:rotate(-2deg)}
+.bubble p{font:24px Georgia;margin:9px 0}
+.bubble span{color:#157662;font-size:14px;letter-spacing:3px}
+.bubble small,.example>small{font-size:11px}
+.other{margin:20px 0 30px 8%;background:#ffcfab;transform:rotate(2deg);border-radius:18px 18px 0 18px}
+.ask{padding-top:20px;border-top:1px solid #fff6;font:italic 25px Georgia}
+dialog{width:min(92vw,470px);border:0;border-radius:22px;color:inherit;padding:25px;max-height:92dvh}
+dialog::backdrop{background:#0b3029b8}
+dialog h2{margin:15px 0;font-size:22px}
+dialog button,dialog input{width:100%;margin:6px 0}
+dialog input{padding:14px;color:inherit;border:1px solid #9aafa8;border-radius:10px;font-size:16px}
+dialog fieldset{border:0;padding:0;margin:18px 0 10px;min-width:0}
+dialog legend,.response{font-size:14px;font-weight:600}
+.warning{color:#9b381a}
+button:hover{filter:brightness(.95);box-shadow:0 1px 4px #163e3720}
+@media(max-width:760px){#welcome{display:block;padding:0}main:has(#welcome:not([hidden])){margin:28px auto;max-width:520px}.pitch button{width:100%}.example{margin:25px 0}.bubble span{letter-spacing:1px}}
+@media(min-width:761px){header{max-width:1030px}}
+@media(max-width:360px){.bubble span{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+@media all{#welcome[hidden]{display:none}}

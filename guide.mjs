@@ -1,0 +1,34 @@
+export const topics={
+ work:'What work and quantity do you agree on? Describe both in your language.',
+ price:'What is the price in rupees? Choose the unit too.',
+ materials:'Are materials included in the price, or does the customer pay separately?',
+ plywood:'Is plywood included in the price, or does the customer pay separately?',
+ advance:'What advance payment in rupees is due? Enter zero for none.',
+ deadline:'On what exact date should the work be complete?'
+}
+export async function translate(input,from,to,call){
+ if(from===to)return input
+ const {translated_text}=await call('translate',{model:'sarvam-translate:v1',source_language_code:from+'-IN',target_language_code:to+'-IN',input})
+ if(!translated_text?.trim()||to==='hi'&&!/[ऀ-ॿ]/.test(translated_text)||to==='te'&&!/[ఀ-౿]/.test(translated_text))throw Error('Translation unavailable')
+ return translated_text.trim()
+}
+export async function guide(topic,lang,call,cache){
+ if(!Object.hasOwn(topics,topic)||!['hi','te','en'].includes(lang))throw Error('Invalid topic')
+ const id=topic+'-'+lang
+ if(cache.has(id))return cache.get(id)
+ const text=await translate(topics[topic],'en',lang,call)
+ const result=await call('text-to-speech',{model:'bulbul:v4-flash',language_code:lang+'-IN',text,output_audio_codec:'wav'})
+ const audio=result.audios?.[0]
+ if(!audio?.startsWith('UklGR'))throw Error('Invalid audio')
+ const value={text,audio}
+ cache.set(id,value)
+ return value
+}
+export async function workAnswer(data,lang,call){
+ const input=data?.answer?.trim()
+ if(!input||input.length>160)throw Error('Invalid answer')
+ const value=await translate(input,lang,'en',call)
+ const digits=s=>s.match(/[0-9]+/g)?.join('|')||''
+ if(digits(input)!==digits(value))throw Error('Quantity changed')
+ return {value:value.toLowerCase().replace(/[.।]+$/,'').replace(/\s+/g,' ')}
+}

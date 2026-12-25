@@ -6,10 +6,26 @@
 <link rel="stylesheet" href="style.css">
 <header><b><i></i> DoRaay</b><button id="reset">Start over ↻</button></header>
 <main>
-<small>01 &nbsp; / &nbsp; 02 &nbsp; &nbsp; VOICE NOTES</small>
-<h1>What did you agree on?</h1>
-<p id="intro">Two voices. One understanding. Take turns on one phone. Each person describes the job in their own words.</p>
-<section>
+<div id="welcome">
+<div class="pitch">
+<small>हिन्दी　 తెలుగు　 ENGLISH</small>
+<h1>Same price.<br><em>Different promises?</em></h1>
+<p>Tell DoRaay what you agreed to, one person at a time. Hear what needs clarifying in your own language before work begins.</p>
+<button class="primary" id="quick">Try the wardrobe demo →</button>
+<button id="begin">Start your own job</button>
+<p class="fine">No sign-in or microphone needed for the demo.</p>
+</div>
+<div class="example">
+<small>THE WARDROBE QUOTE　 /　 ₹45,000</small>
+<div class="bubble"><small>01　 HOMEOWNER　 /　 हिन्दी</small><p>“That includes the plywood.”</p><span>▂▅▇▃▅▂▆▅▂▇▅▃▂▃▆▅▃▅▂</span></div>
+<div class="bubble other"><small>02　 CARPENTER　 /　 తెలుగు</small><p>“That’s for labour alone.”</p><span>▂▅▂▆▃▅▇▂▇▅▃▂▆▃▅▂▅▃▂</span></div>
+<div class="ask">Who pays for the plywood?</div>
+</div>
+</div>
+<small hidden>01 &nbsp; / &nbsp; 02 &nbsp; &nbsp; VOICE NOTES</small>
+<h1 hidden>What did you agree on?</h1>
+<p hidden id="intro">Two voices. One understanding. Take turns on one phone. Each person describes the job in their own words.</p>
+<section hidden>
 <div id="who"></div>
 <label for="lang">Speaking language</label>
 <select id="lang"><option value="hi">हिन्दी · Hindi</option><option value="te">తెలుగు · Telugu</option><option value="en">English</option></select>
@@ -37,10 +53,10 @@
 <h2 id="editQuestion"></h2>
 <label for="edit0">Customer’s revised words</label><textarea id="edit0" rows="3" maxlength="2000"></textarea>
 <label for="edit1">Worker’s revised words</label><textarea id="edit1" rows="3" maxlength="2000"></textarea>
-<p>Each person should revise their own note. Saving clears both confirmations.</p>
+<p>Each person should revise their own note. Saving discards individual clarifications and resets both confirmations.</p>
 <button id="save" class="primary">Compare again</button><button id="cancel">Cancel</button>
 </section>
-<footer>Only record with permission. Audio and notes go to Sarvam AI for transcription and comparison. This app keeps notes in this tab until reset or refresh.</footer>
+<footer>Only record with permission. Sarvam AI processes audio, notes and work answers for transcription, translation and comparison. Avoid personal details. This app keeps notes in this tab until reset or refresh.</footer>
 </main>
 <script type="module" src="app.js"></script>
 </html>

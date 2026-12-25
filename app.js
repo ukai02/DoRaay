@@ -117,6 +117,33 @@ next.onclick=()=>{
 $('#reset').onclick=()=>location.reload()
 showPrompt()
 import {revision} from './review.mjs'
+import {clarify} from './resolve.mjs'
+$('#quick').onclick=async()=>{
+ const button=$('#quick')
+ button.disabled=true
+ button.textContent='Listening to both notes…'
+ try{
+   const pair=await Promise.all(['hi','te'].map(async language=>{
+     const post=async(path,body)=>{
+       const r=await fetch('/'+path+'?lang='+language,{method:'POST',headers:{'X-DoRaay':'1'},body})
+       if(!r.ok)throw Error()
+       return r
+     }
+     const clip=await (await post('example')).blob()
+     return {language,text:await (await post('transcribe',clip)).text(),clip}
+   }))
+   if(notes.length||$('#welcome').hidden)return
+   notes.push(...pair)
+   $('#welcome').hidden=true
+   $('article').hidden=false
+   runComparison()
+ }catch{button.textContent='Demo unavailable · Retry';button.disabled=false}
+}
+$('#begin').onclick=()=>{
+ $('#welcome').hidden=true
+ document.querySelectorAll('main > :is(small,h1,p,section:not(#editor))').forEach(e=>e.hidden=false)
+ window.scrollTo(0,0)
+}
 let state={version:1,confirmed:[false,false]}, comparing=false
 const names={work:'Work & quantity',price:'Price',materials:'Materials',advance:'Advance',deadline:'Finish date'}
 const labels={same:'✓ Matches',different:'↔ Different answers',missing:'○ Missing',unclear:'? Unclear'}
@@ -153,10 +180,18 @@ function render(rows){
      sides.append(col)
    })
    card.append(sides)
-   if(row.status!=='same'){
+   if(row.response)card.append(element('p',row.response,'response'))
+   if(row.status!=='same'||row.response){
      card.append(element('p',row.question,'question'))
-     const edit=element('button','Clarify together →')
-     edit.onclick=()=>editNote(0,row.question)
+     const edit=element('button','▶  Listen & answer · सुनें · వినండి')
+     edit.onclick=()=>clarify(row,notes,(sides,same,response)=>{
+       state=revision(state)
+       row.sides=sides
+       row.status=same?'same':'different'
+       row.response=response
+       render(rows)
+       list.children[rows.indexOf(row)].scrollIntoView({block:'center'})
+     })
      card.append(edit)
    }
    list.append(card)
@@ -196,11 +231,18 @@ async function runComparison(){
  $('#notes').replaceChildren()
  $('#retry').hidden=$('#confirm').hidden=true
  $('#summary').textContent='Sarvam 105B is checking each note separately…'
- notes.forEach(({text,language},i)=>{
+ notes.forEach(({text,language,clip},i)=>{
    const box=element('div','','note'),p=element('p',text),btn=element('button','Edit '+roles[i].toLowerCase()+' note')
    p.lang=language
    btn.onclick=()=>editNote(i)
-   box.append(roles[i],p,btn)
+   box.append(roles[i],p)
+   if(clip&&state.version===1){
+     const player=element('audio','')
+     player.controls=true
+     player.src=URL.createObjectURL(clip)
+     box.append(player)
+   }
+   box.append(btn)
    $('#notes').append(box)
  })
  window.scrollTo(0,0)
