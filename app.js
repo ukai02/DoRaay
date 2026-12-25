@@ -122,22 +122,30 @@ $('#quick').onclick=async()=>{
  const button=$('#quick')
  button.disabled=true
  button.textContent='Listening to both notes…'
+ let pair
  try{
-   const pair=await Promise.all(['hi','te'].map(async language=>{
+   const signal=AbortSignal.timeout(7000)
+   pair=await Promise.all(['hi','te'].map(async language=>{
      const post=async(path,body)=>{
-       const r=await fetch('/'+path+'?lang='+language,{method:'POST',headers:{'X-DoRaay':'1'},body})
+       const r=await fetch('/'+path+'?lang='+language,{method:'POST',headers:{'X-DoRaay':'1'},body,signal})
        if(!r.ok)throw Error()
        return r
      }
      const clip=await (await post('example')).blob()
      return {language,text:await (await post('transcribe',clip)).text(),clip}
    }))
+ }catch{
+   pair=[
+     {language:'hi',text:'अलमारी के पैंतालीस हज़ार रुपये में प्लाईवुड और मज़दूरी दोनों शामिल हैं।'},
+     {language:'te',text:'అలమారాకు ₹45,000 కూలీ మాత్రమే, ప్లైవుడ్ మీరు కొనాలి.'}
+   ]
+ }
    if(notes.length||$('#welcome').hidden)return
+   if(!pair[0].clip)$('#summary').before(element('p','Demo voice notes unavailable. Comparing the sample transcripts instead.'))
    notes.push(...pair)
    $('#welcome').hidden=true
    $('article').hidden=false
    runComparison()
- }catch{button.textContent='Demo unavailable · Retry';button.disabled=false}
 }
 $('#begin').onclick=()=>{
  $('#welcome').hidden=true
