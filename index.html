@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DoRaay · Check a job together</title>
+<link rel="stylesheet" href="style.css">
+<header><b><i></i> DoRaay</b><button id="reset">Start over ↻</button></header>
+<main>
+<small>01 &nbsp; / &nbsp; 02 &nbsp; &nbsp; VOICE NOTES</small>
+<h1>What did you agree on?</h1>
+<p id="intro">Take turns on one phone. Each person describes the job in their own words.</p>
+<section>
+<div id="who"></div>
+<label for="lang">Speaking language</label>
+<select id="lang"><option value="hi">हिन्दी · Hindi</option><option value="te">తెలుగు · Telugu</option><option value="en">English</option></select>
+<h2 id="prompt"></h2>
+<button id="record" class="primary">● &nbsp; Record voice note</button>
+<button id="sample">Try a sample instead</button>
+<p id="status" role="status"></p>
+<audio hidden controls></audio>
+<div id="review" hidden><label for="words">Check the words and amounts before continuing</label>
+<textarea id="words" rows="4"></textarea>
+<button id="next" class="primary"></button></div>
+</section>
+<article hidden><small>02 &nbsp; / &nbsp; 02 &nbsp; &nbsp; REVIEW</small><h1>Two accounts</h1>
+<p>Read both aloud together. Does the price cover the same things? Who supplies materials?</p>
+<div id="notes"></div>
+<p>Manual review · Automatic comparison is planned.</p></article>
+<footer>Only record with permission. Audio goes to Sarvam AI for transcription. This app keeps notes in this tab until reset or refresh.</footer>
+</main>
+<script type="module" src="app.js"></script>
+</html>

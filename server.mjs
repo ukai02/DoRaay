@@ -1,0 +1,72 @@
+import {createServer} from 'node:http'
+import {readFile} from 'node:fs/promises'
+
+const examples = {
+  hi: 'अलमारी के पैंतालीस हज़ार रुपये में प्लाईवुड और मज़दूरी दोनों शामिल हैं।',
+  te: 'అలమారాకు నలభై ఐదు వేల రూపాయలు కూలీ మాత్రమే. ప్లైవుడ్ మీరు కొనాలి.',
+  en: 'The wardrobe costs forty five thousand rupees including plywood and labour.'
+}
+const cache = new Map()
+async function sarvam(path, body) {
+  const key = process.env.SARVAM_API_KEY
+  if (!key) throw Error('Set SARVAM_API_KEY before starting the server.')
+  const headers = {'api-subscription-key':key}
+  if (!(body instanceof FormData)) {
+    headers['Content-Type']='application/json'
+    body=JSON.stringify(body)
+  }
+  const r=await fetch('https://api.sarvam.ai/'+path,{method:'POST',headers,body,signal:AbortSignal.timeout(30000)})
+  if (!r.ok) throw Error('Sarvam '+path+' returned '+r.status)
+  return r.json()
+}
+
+const assets={'/':'index.html','/app.js':'app.js','/style.css':'style.css'}
+const types={'/':'text/html','/app.js':'text/javascript','/style.css':'text/css'}
+let requests=[]
+createServer(async(req,res)=>{
+  function send(status,data,type='text/plain; charset=utf-8'){
+    res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
+    res.end(data)
+  }
+  try {
+    const {pathname,searchParams}=new URL(req.url,'http://localhost')
+    if(req.method==='GET' && Object.hasOwn(assets,pathname))
+      return send(200,await readFile(new URL(assets[pathname],import.meta.url)),types[pathname]+'; charset=utf-8')
+    const lang=searchParams.get('lang')
+    if(!Object.hasOwn(examples,lang) || req.method!=='POST' || req.headers['x-doraay']!=='1')
+      return send(404,'Not found')
+    requests=requests.filter(t=>Date.now()-t<60000)
+    if(requests.length>=24) return send(429,'Please try again in one minute.')
+    requests.push(Date.now())
+    if(pathname==='/example'){
+      if(!cache.has(lang)){
+        const r=await sarvam('text-to-speech',{text:examples[lang],language_code:lang+'-IN',model:'bulbul:v4-flash',output_audio_codec:'wav'})
+        cache.set(lang,Buffer.from(r.audios[0],'base64'))
+      }
+      return send(200,cache.get(lang),'audio/wav')
+    }
+    if(pathname!=='/transcribe') return send(404,'Not found')
+    const mime=req.headers['content-type']?.split(';')[0]
+    const ext=new Map([['audio/webm','webm'],['audio/wav','wav'],['audio/mp4','mp4'],['audio/ogg','ogg']]).get(mime)
+    if(!ext) return send(415,'Unsupported audio type.')
+    let size=0
+    const chunks=[]
+    for await(const chunk of req){
+      size+=chunk.length
+      if(size>4000000) return send(413,'Audio too large.')
+      chunks.push(chunk)
+    }
+    if(!size) return send(400,'No audio received.')
+    const form=new FormData()
+    form.set('file',new Blob(chunks,{type:mime}),'voice.'+ext)
+    form.set('model','saaras:v4')
+    form.set('language_code',lang+'-IN')
+    form.set('mode','transcribe')
+    const r=await sarvam('speech-to-text',form)
+    if(!r.transcript?.trim()) return send(422,'No speech detected. Try recording again.')
+    send(200,r.transcript)
+  } catch(e){
+    console.error(e.message,e.cause?.code||'')
+    send(502,'Speech service unavailable. Check server configuration and retry.')
+  }
+}).listen(Number(process.env.PORT||4177),'127.0.0.1',()=>console.log('DoRaay ready'))

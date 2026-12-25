@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5ec;color:#163e37;font:17px/1.5 system-ui,sans-serif}
+header{max-width:960px;margin:auto;padding:20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d9ddd3}
+b{font-size:24px;letter-spacing:-1px}i{display:inline-block;width:21px;height:23px;background:#116858;border-radius:50% 50% 0 50%;box-shadow:10px -4px #ee9166;margin-right:12px}
+main{max-width:570px;margin:5vh auto;padding:0 18px}
+small,label,#who{font-size:13px;font-weight:bold;letter-spacing:.06em}
+h1{font:normal clamp(36px,7vw,48px)/1.08 Georgia;letter-spacing:-1.5px;margin:14px 0}
+p{margin:10px 0 20px}
+section,.note{background:white;border:1px solid #dedfd6;border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 5px 0 #e7e7dc}
+#who{display:table;background:#ffe5ce;padding:5px 12px;border-radius:18px;margin-bottom:18px}
+h2{font-size:21px;font-weight:550;margin:24px 0}
+button,select,textarea{font:inherit;cursor:pointer;color:inherit;border:1px solid #cedbd4;background:transparent;padding:12px;border-radius:12px}
+section button,select,textarea,audio{width:100%;margin-top:8px}
+button{font-size:15px;font-weight:650}header button,#sample{border:0}
+.primary{background:#116453;color:white;padding:15px;font-size:17px}
+.primary.live{background:#a23822}
+button:disabled{opacity:.55;cursor:wait}
+textarea{cursor:text}footer,#status{font-size:14px;color:#53675e;margin:18px 4px}
+#status:empty,[hidden]{display:none}
+.note{margin:14px 0;overflow-wrap:anywhere}
