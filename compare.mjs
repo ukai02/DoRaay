@@ -47,6 +47,8 @@ function explicit(key,text){
    if(dates.length)return match(dates[0],dates.length===1?dates[0][0]:'?')
  }
  if(key==='work'){
+   const single=/^(?:एक |ఒక )?(?:अलमारी|అలమారాకు)(?=\s)/.exec(text)
+   if(single&&!/और एक|మరియు|दो अलमारी|రెండు/.test(text))return match(single,'1 wardrobe')
    const jobs=[...text.matchAll(/\b(one|two|three|four|five|\d+) (wardrobe|chair|table|cabinet|door|shelf|bed|window)s?\b/gi)]
    if(jobs.length===1&&!/\b(and|plus|or|except|without|with|including)\b/i.test(text)){
      const [_,count,job]=jobs[0]
@@ -60,16 +62,18 @@ function explicit(key,text){
    if(out||inc)return match(out||inc,out&&inc?'?':out?'excluded':'included')
  }
  if(key==='price'||key==='advance'){
-   const sums=[...text.matchAll(/(?:₹|rs\.?\s*|inr\s*)\s*([\d,]+(?:\.\d+)?)|\b([\d,]+(?:\.\d+)?)\s*(?:rupees|रुपये)/gi)]
+   const amounts=[...text.matchAll(/(?:₹|rs\.?\s*|inr\s*)\s*(\d+(?:,\d+)*(?:\.\d+)?)|\b(\d+(?:,\d+)*(?:\.\d+)?)\s*(?:rupees|रुपये)/gi)]
+   const sums=amounts.filter(m=>{
+     const advance=/\badvance\s*(?:of |is )?$/i.test(text.slice(0,m.index))||/^\s*advance\b/i.test(text.slice(m.index+m[0].length))
+     return advance===(key==='advance')
+   })
    const final=sums.at(-1)
+   if(!final&&amounts.length&&key==='price')return null
    if(!final)return
-   const isAdvance=/advance\s*(?:of |is )?$/i.test(text.slice(0,final.index))||/^\s*advance/i.test(text.slice(final.index+final[0].length))
-   if(sums.length===1&&isAdvance&&key==='price')return null
-   if(isAdvance!==(key==='advance'))return
    if(sums.length>1&&!/sorry|i mean|correction/i.test(text.slice(sums.at(-2).index,final.index)))return
    const amount=(final[1]||final[2]).replaceAll(',','')
    const unit=/\bper\s+((?:square )?\w+)|\/\s*(ft|day|hour)/i.exec(text)
-   if(/approx|about|maybe|\bor |lakh|crore|\d\s*[-–]\s*₹?\d|\d\s*k\b/i.test(text)&&!/\d{4}-\d\d-\d\d/.test(text))return match(final,'?')
+   if(/approx|about|maybe|\bor |lakh|crore|\d\s*[-–]\s*₹?\d|\d\s*k\b/i.test(text.replace(/\d{4}-\d\d-\d\d/g,'')))return match(final,'?')
    if(key==='advance')return match(final,amount)
    return {quote:unit?text:final[0],value:amount+(unit?' per '+(unit[1]||unit[2]).toLowerCase():' total')}
  }

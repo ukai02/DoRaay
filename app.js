@@ -207,8 +207,8 @@ async function runComparison(){
  try{
    const r=await request('compare',JSON.stringify(notes.map(n=>n.text)))
    render(await r.json())
- }catch{
-   $('#summary').textContent='Comparison unavailable. Review your notes below and try again.'
+ }catch(error){
+   $('#summary').textContent=error.message.includes('limit')?'Demo limit reached. Your notes are safe here. Retry in a minute.':'Comparison unavailable. Review your notes below and try again.'
    $('#retry').hidden=false
  }finally{comparing=false}
 }

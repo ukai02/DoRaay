@@ -8,7 +8,7 @@ if(req.method!=='POST'||req.headers.get('x-doraay')!=='1'||!Object.hasOwn(exampl
 const ip=req.headers.get('cf-connecting-ip'),now=Date.now()
 if(day!==Math.floor(now/86400000)){day=Math.floor(now/86400000);total=0;usage.clear()}
 const recent=(usage.get(ip)||[]).filter(t=>now-t<60000)
-if(recent.length>=16||total>=500)return send('Demo limit reached. Try later.',429)
+if(recent.length>=24||total>=500)return send('Demo limit reached. Try later.',429)
 usage.set(ip,[...recent,now]);total++
 try{
  if(pathname==='/compare'){
