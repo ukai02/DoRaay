@@ -21,3 +21,19 @@ textarea{cursor:text}footer,#status{font-size:14px;color:#53675e;margin:18px 4px
 .choices button{padding:10px 5px;font-size:14px}
 #type{width:65%}
 .note{margin:14px 0;overflow-wrap:anywhere}
+.term{background:white;border-radius:18px;margin:14px 0;padding:18px;border:1px solid #dedfd6;border-left:5px solid var(--edge)}
+.row,.sides{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sides{align-items:flex-start;margin-top:12px}
+.sides>div{width:48%;overflow-wrap:anywhere;font-size:16px}
+.sides small{color:#64716e;letter-spacing:0}
+.badge{font-size:13px;font-weight:650;background:var(--tag);padding:4px 9px;border-radius:16px}
+.same{--tag:#dcf4df;--edge:#329568}
+.different{--tag:#ffddc5;--edge:#de6021;background:#fff9f3}
+.unclear,.missing{--tag:#fff1bc;--edge:#d9ad3c}
+blockquote{font-size:14px;margin:5px 0;color:#53675e}
+.question{font-weight:600;margin:14px 0 8px}
+.term button{padding:6px 0;border:0;color:#086450}
+#editor{position:fixed;inset:0;margin:auto;width:min(92vw,500px);height:fit-content;max-height:90vh;overflow:auto;box-shadow:0 0 0 100vmax #102827aa}
+#editor h2{margin:0 0 12px}
+#editor p{font-size:14px}
+@media(max-width:390px){.row{flex-wrap:wrap}.term{padding:12px}}

@@ -8,7 +8,7 @@
 <main>
 <small>01 &nbsp; / &nbsp; 02 &nbsp; &nbsp; VOICE NOTES</small>
 <h1>What did you agree on?</h1>
-<p id="intro">Take turns on one phone. Each person describes the job in their own words.</p>
+<p id="intro">Two voices. One understanding. Take turns on one phone. Each person describes the job in their own words.</p>
 <section>
 <div id="who"></div>
 <label for="lang">Speaking language</label>
@@ -23,11 +23,24 @@
 <textarea id="words" rows="4" autocomplete="off" maxlength="2000"></textarea>
 <button id="next" class="primary"></button></div>
 </section>
-<article hidden><small>02 &nbsp; / &nbsp; 02 &nbsp; &nbsp; REVIEW</small><h1>Two accounts</h1>
-<p>Read both aloud together. Does the price cover the same things? Who supplies materials?</p>
-<div id="notes"></div>
-<p>Manual review · Automatic comparison is planned.</p></article>
-<footer>Only record with permission. Audio goes to Sarvam AI for transcription. This app keeps notes in this tab until reset or refresh.</footer>
+<article hidden>
+<small>02 &nbsp; / &nbsp; 02 &nbsp; &nbsp; SARVAM 105B</small>
+<h1>Do we agree?</h1>
+<p id="summary" role="status"></p>
+<button id="retry" hidden>Try again</button>
+<div id="comparison"></div>
+<section id="confirm" hidden><strong id="confirmStatus"></strong><button>Customer</button><button>Worker</button></section>
+<h2>Original notes</h2><div id="notes"></div>
+<p>Check the interpretation together. This review does not verify identity or create a signature.</p>
+</article>
+<section id="editor" hidden>
+<h2 id="editQuestion"></h2>
+<label for="edit0">Customer’s revised words</label><textarea id="edit0" rows="3" maxlength="2000"></textarea>
+<label for="edit1">Worker’s revised words</label><textarea id="edit1" rows="3" maxlength="2000"></textarea>
+<p>Each person should revise their own note. Saving clears both confirmations.</p>
+<button id="save" class="primary">Compare again</button><button id="cancel">Cancel</button>
+</section>
+<footer>Only record with permission. Audio and notes go to Sarvam AI for transcription and comparison. This app keeps notes in this tab until reset or refresh.</footer>
 </main>
 <script type="module" src="app.js"></script>
 </html>

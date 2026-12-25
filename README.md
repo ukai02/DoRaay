@@ -13,16 +13,24 @@ Use Node.js 22.13+ or 24, a modern browser and a [Sarvam API key](https://indus.
 3. Run `node --env-file=.env server.mjs`.
 4. Open http://127.0.0.1:4177 and click **Try a sample instead**. Check the Hindi transcript, pass the phone, try the Telugu sample and review both. English is also available.
 
-## Day 1
+## Comparing a job
 
 - Use a short microphone recording (up to 25 seconds in the UI) or generate a fictional example with Sarvam Bulbul v4 Flash.
 - Sarvam Saaras v4 transcribes each clip. Edit the text before handing over the phone.
-- Review the two accounts manually. Automated comparison, translation and guided clarification are future work.
+- Sarvam 105B extracts five terms separately for each note. We check excerpts against the original, normalize explicit quantities, amounts, units and dates, then compare. Review the original words and use Clarify together to edit and rerun. Both people can confirm only after all five rows match. Editing resets both confirmations.
 
-Without a microphone or API key, choose **Type a note** for each participant. The typed path works locally. If speech recognition fails, listen to the available recording and enter the words yourself. Changing the language keeps the draft intact.
+Without a microphone or API key, choose **Type a note** for each participant. The typed path works locally for note entry. AI comparison needs a configured key. If speech recognition fails, listen to the available recording and enter the words yourself. Changing the language keeps the draft intact.
 
-Only use consenting speakers. Audio is sent to Sarvam for transcription. The local server caches fictional sample audio in memory and does not write recordings to disk. Reset or refresh to discard the notes. The handoff provides no authentication. This prototype is intended for local use only.
+Only use consenting speakers. Audio goes to Sarvam for transcription and both notes go to Sarvam for comparison. The local server caches fictional sample audio in memory and does not write recordings to disk. Reset or refresh to discard the notes. The handoff provides no authentication. The local server listens on loopback. The hosted Worker uses basic per-instance demo limits, not a hard billing cap.
 
 ## Live integration check
 
 Run `node --env-file=.env smoke.mjs` with port 4189 free. This starts a temporary local server, generates three fictional samples and checks transcription in Hindi, Telugu and English. It consumes Sarvam credits. Inspect the printed text for meaning and amounts. Script checks alone cannot establish transcription accuracy.
+
+## Comparison checks
+
+Start the server with PORT=4196 and run `node scenarios.mjs` in another terminal. This spends credits on 22 model calls. Eleven transcript pairs check equivalent prices, different amounts, unit mismatch, Hindi/Telugu material responsibility, quantities, missing advance, different deadlines, relative dates, self-correction, an inaudible transcript marker and one-sided omission. The twelfth is a local state check that edits invalidate confirmations. All 12 passed on the revised December 25 build. The audio marker is simulated. These are focused regression checks, not an accuracy benchmark.
+
+Results are suggestions. The comparison uses English labels and retains original excerpts. It may miss differences in scope, material specifications, negations and complex payments. No identity verification or automated legal conclusions. Both people should check the details themselves.
+
+For Sites, `node build-worker.mjs` embeds the same comparison and frontend into an adjacent DoRaay-site Worker starter. Configure SARVAM_API_KEY as a hosted secret.

@@ -1,4 +1,5 @@
 import {createServer} from 'node:http'
+import {compare} from './compare.mjs'
 import {readFile} from 'node:fs/promises'
 
 const examples = {
@@ -20,8 +21,8 @@ async function sarvam(path, body) {
   return r.json()
 }
 
-const assets={'/':'index.html','/app.js':'app.js','/style.css':'style.css'}
-const types={'/':'text/html','/app.js':'text/javascript','/style.css':'text/css'}
+const assets={'/':'index.html','/review.mjs':'review.mjs','/app.js':'app.js','/style.css':'style.css'}
+const types={'/':'text/html','/review.mjs':'text/javascript','/app.js':'text/javascript','/style.css':'text/css'}
 let requests=[]
 createServer(async(req,res)=>{
   function send(status,data,type='text/plain; charset=utf-8'){
@@ -33,11 +34,25 @@ createServer(async(req,res)=>{
     if(req.method==='GET' && Object.hasOwn(assets,pathname))
       return send(200,await readFile(new URL(assets[pathname],import.meta.url)),types[pathname]+'; charset=utf-8')
     const lang=searchParams.get('lang')
-    if(!Object.hasOwn(examples,lang) || req.method!=='POST' || req.headers['x-doraay']!=='1')
+    if((pathname!=='/compare'&&!Object.hasOwn(examples,lang)) || req.method!=='POST' || req.headers['x-doraay']!=='1')
       return send(404,'Not found')
     requests=requests.filter(t=>Date.now()-t<60000)
     if(requests.length>=24) return send(429,'Please try again in one minute.')
     requests.push(Date.now())
+    if(pathname==='/compare'){
+      const chunks=[]
+      let size=0
+      for await(const chunk of req){
+        size+=chunk.length
+        if(size>18000)return send(413,'Notes too long.')
+        chunks.push(chunk)
+      }
+      let notes
+      try{notes=JSON.parse(Buffer.concat(chunks).toString())}catch{}
+      if(!Array.isArray(notes)||notes.length!==2||notes.some(n=>typeof n!=='string'||!n.trim()||n.length>2000))
+        return send(400,'Enter two short notes.')
+      return send(200,JSON.stringify(await compare(notes,sarvam)),'application/json')
+    }
     if(pathname==='/example'){
       if(!cache.has(lang)){
         const r=await sarvam('text-to-speech',{text:examples[lang],language_code:lang+'-IN',model:'bulbul:v4-flash',output_audio_codec:'wav'})
@@ -67,6 +82,6 @@ createServer(async(req,res)=>{
     send(200,r.transcript)
   } catch(e){
     console.error(e.message,e.cause?.code||'')
-    send(502,'Speech service unavailable. Check server configuration and retry.')
+    send(502,req.url.startsWith('/compare')?'Comparison unavailable. Check the notes together or retry.':'Speech service unavailable. Check server configuration and retry.')
   }
 }).listen(Number(process.env.PORT||4177),'127.0.0.1',()=>console.log('DoRaay ready'))

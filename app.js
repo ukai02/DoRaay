@@ -12,7 +12,7 @@ function showPrompt(){
  $('#prompt').textContent=prompts[lang.value]
  $('#prompt').lang=lang.value
  $('#who').textContent=roles[notes.length]+' · '+(notes.length+1)+' of 2'
- next.textContent=notes.length?'Review both notes':'Save & pass phone →'
+ next.textContent=notes.length?'Compare both notes →':'Save & pass phone →'
 }
 function clearClip(){
  URL.revokeObjectURL(audio.src)
@@ -110,16 +110,105 @@ next.onclick=()=>{
  }else{
    for(const el of document.querySelectorAll('main > :is(small,h1,p,section)')) el.hidden=true
    $('article').hidden=false
-   notes.forEach(({text,language},i)=>{
-     const box=document.createElement('div'), p=document.createElement('p')
-     box.className='note'
-     p.lang=language
-     p.textContent=text
-     box.append(roles[i],p)
-     $('#notes').append(box)
-   })
+   runComparison()
  }
  window.scrollTo(0,0)
 }
 $('#reset').onclick=()=>location.reload()
 showPrompt()
+import {revision} from './review.mjs'
+let state={version:1,confirmed:[false,false]}, comparing=false
+const names={work:'Work & quantity',price:'Price',materials:'Materials',advance:'Advance',deadline:'Finish date'}
+const labels={same:'✓ Matches',different:'↔ Different answers',missing:'○ Missing',unclear:'? Unclear'}
+function element(tag,text,cls){
+ const n=document.createElement(tag)
+ n.textContent=text
+ if(cls)n.className=cls
+ return n
+}
+function display(row,side){
+ if(!side)return 'Not mentioned'
+ if(side.value==='?')return 'Check wording'
+ if(row.key==='price'||row.key==='advance'&&!side.value.endsWith('%')){
+   const [n,...unit]=side.value.split(' ')
+   return '₹'+Number(n).toLocaleString('en-IN')+' '+unit.join(' ')
+ }
+ return side.value
+}
+function render(rows){
+ const open=rows.filter(r=>r.status!=='same')
+ $('#summary').textContent=open.length?open.length+' of 5 topics need your attention.':'All five topics appear to match. Check the original notes.'
+ const list=$('#comparison')
+ list.replaceChildren()
+ for(const row of rows){
+   const card=element('div','','term '+row.status)
+   const head=element('div','','row')
+   head.append(element('strong',names[row.key]),element('span',labels[row.status],'badge'))
+   card.append(head)
+   const sides=element('div','','sides')
+   row.sides.forEach((s,i)=>{
+     const col=element('div','')
+     col.append(element('small',roles[i]),element('div',display(row,s)))
+     if(s?.quote)col.append(element('blockquote',s.quote))
+     sides.append(col)
+   })
+   card.append(sides)
+   if(row.status!=='same'){
+     card.append(element('p',row.question,'question'))
+     const edit=element('button','Clarify together →')
+     edit.onclick=()=>editNote(0,row.question)
+     card.append(edit)
+   }
+   list.append(card)
+ }
+ $('#confirm').hidden=!!open.length
+ updateConfirmation()
+}
+function updateConfirmation(){
+ $('#confirmStatus').textContent=state.confirmed.every(Boolean)?'Both reviewed · version '+state.version:'Each person checks their own understanding.'
+ document.querySelectorAll('#confirm button').forEach((btn,i)=>{
+   btn.disabled=state.confirmed[i]
+   btn.textContent=roles[i]+(state.confirmed[i]?' ✓':' · Confirm')
+   btn.onclick=()=>{state.confirmed[i]=true;updateConfirmation()}
+ })
+}
+function editNote(i,question='Review both accounts separately'){
+ if(comparing)return
+ $('#editQuestion').textContent=question
+ notes.forEach((n,j)=>$('#edit'+j).value=n.text)
+ $('#editor').hidden=false
+ $('#edit'+i).focus()
+}
+$('#cancel').onclick=()=>$('#editor').hidden=true
+$('#save').onclick=()=>{
+ const revised=notes.map((n,i)=>({...n,text:$('#edit'+i).value.trim()}))
+ if(revised.some(n=>!n.text))return $('#editQuestion').textContent='Both notes are required.'
+ notes.splice(0,2,...revised)
+ state=revision(state)
+ $('#editor').hidden=true
+ runComparison()
+}
+$('#retry').onclick=runComparison
+async function runComparison(){
+ if(comparing)return
+ comparing=true
+ $('#comparison').replaceChildren()
+ $('#notes').replaceChildren()
+ $('#retry').hidden=$('#confirm').hidden=true
+ $('#summary').textContent='Sarvam 105B is checking each note separately…'
+ notes.forEach(({text,language},i)=>{
+   const box=element('div','','note'),p=element('p',text),btn=element('button','Edit '+roles[i].toLowerCase()+' note')
+   p.lang=language
+   btn.onclick=()=>editNote(i)
+   box.append(roles[i],p,btn)
+   $('#notes').append(box)
+ })
+ window.scrollTo(0,0)
+ try{
+   const r=await request('compare',JSON.stringify(notes.map(n=>n.text)))
+   render(await r.json())
+ }catch{
+   $('#summary').textContent='Comparison unavailable. Review your notes below and try again.'
+   $('#retry').hidden=false
+ }finally{comparing=false}
+}

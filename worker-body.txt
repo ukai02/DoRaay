@@ -1,0 +1,39 @@
+const {pathname,searchParams}=new URL(req.url),lang=searchParams.get('lang')
+function send(v,s=200,type='text/plain'){return new Response(v,{status:s,headers:{'content-type':type+'; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}})}
+if(req.method==='GET'){
+ const path=pathname==='/'?'/index.html':pathname
+ return Object.hasOwn(assets,path)?send(assets[path],200,path.endsWith('.html')?'text/html':path.endsWith('.css')?'text/css':'text/javascript'):send('Missing',404)
+}
+if(req.method!=='POST'||req.headers.get('x-doraay')!=='1'||!Object.hasOwn(examples,lang))return send('Invalid request',400)
+const ip=req.headers.get('cf-connecting-ip'),now=Date.now()
+if(day!==Math.floor(now/86400000)){day=Math.floor(now/86400000);total=0;usage.clear()}
+const recent=(usage.get(ip)||[]).filter(t=>now-t<60000)
+if(recent.length>=16||total>=500)return send('Demo limit reached. Try later.',429)
+usage.set(ip,[...recent,now]);total++
+try{
+ if(pathname==='/compare'){
+  const notes=await req.json()
+  if(!Array.isArray(notes)||notes.length!==2||notes.some(n=>typeof n!=='string'||!n.trim()||n.length>2000))return send('Invalid notes',400)
+  return send(JSON.stringify(await compare(notes,sarvam)),200,'application/json')
+ }
+ if(pathname==='/example'){
+  if(!cache.has(lang)){
+   const r=await sarvam('text-to-speech',{text:examples[lang],language_code:lang+'-IN',model:'bulbul:v4-flash',output_audio_codec:'wav'})
+   cache.set(lang,Uint8Array.from(atob(r.audios[0]),c=>c.charCodeAt(0)))
+  }
+  return new Response(cache.get(lang),{headers:{'Content-Type':'audio/wav'}})
+ }
+ if(pathname==='/transcribe'){
+  const clip=await req.blob()
+  const ext=new Map([['audio/webm','webm'],['audio/wav','wav'],['audio/mp4','mp4'],['audio/ogg','ogg']]).get(clip.type.split(';')[0])
+  if(!ext||!clip.size||clip.size>4000000)return send('Invalid recording',400)
+  const form=new FormData()
+  form.set('file',clip,'note.'+ext)
+  form.set('model','saaras:v4')
+  form.set('language_code',lang+'-IN')
+  form.set('mode','transcribe')
+  const r=await sarvam('speech-to-text',form)
+  return r.transcript?send(r.transcript):send('No speech detected',422)
+ }
+ return send('Missing',404)
+}catch{return send('Sarvam unavailable. Please retry.',502)}
