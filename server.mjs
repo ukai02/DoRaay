@@ -1,6 +1,6 @@
 import {createServer} from 'node:http'
 import {compare} from './compare.mjs'
-import {guide,workAnswer,topics} from './guide.mjs'
+import {guide,workAnswer,topics,readback} from './guide.mjs'
 import {readFile} from 'node:fs/promises'
 
 const examples = {
@@ -25,6 +25,12 @@ async function sarvam(path, body) {
 const assets={'/':'index.html','/review.mjs':'review.mjs','/app.js':'app.js','/style.css':'style.css'}
 const types={'/':'text/html','/review.mjs':'text/javascript','/app.js':'text/javascript','/style.css':'text/css'}
 let requests=[]
+assets['/check.mjs']='check.mjs'
+types['/check.mjs']='text/javascript'
+assets['/day2.mp4']='public/day2.mp4'
+types['/day2.mp4']='video/mp4'
+assets['/story.mjs']='story.mjs'
+types['/story.mjs']='text/javascript'
 assets['/scene.svg']='scene.svg'
 types['/scene.svg']='image/svg+xml'
 assets['/card.mjs']='card.mjs'
@@ -51,14 +57,14 @@ createServer(async(req,res)=>{
       if(!Object.hasOwn(topics,topic))return send(400,'Invalid topic')
       return send(200,JSON.stringify(await guide(topic,lang,sarvam,cache)),'application/json')
     }
-    if(pathname==='/answer'){
+    if(pathname==='/answer'||pathname==='/readback'){
       let data=''
       req.setEncoding('utf8')
       for await(const chunk of req){
         data+=chunk
         if(data.length>1200)return send(413,'Answer too long')
       }
-      return send(200,JSON.stringify(await workAnswer(JSON.parse(data),lang,sarvam)),'application/json')
+      return send(200,JSON.stringify(await (pathname==='/answer'?workAnswer:readback)(JSON.parse(data),lang,sarvam)),'application/json')
     }
     if(pathname==='/compare'){
       const chunks=[]

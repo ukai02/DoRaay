@@ -40,11 +40,31 @@ button:disabled{cursor:default;opacity:.65}
 .bubble small{font-size:10px;letter-spacing:.05em;color:var(--ink)}
 .other{left:auto;right:0;background:#ffb599;transform:rotate(4deg);border-radius:20px 20px 3px}
 .ask{font-size:24px;margin:0;font-style:italic;letter-spacing:-.03em}
-.steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);margin-top:clamp(42px,7vh,84px);padding:24px 0}
+.cases{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-top:32px}
+.cases button,.cases a{color:var(--ink);background:none;border:0;border-bottom:1px solid #bc9f93;border-radius:0;text-decoration:none;font-size:14px;font-weight:600;padding:6px 0;min-height:0}
+.cases small{margin-right:auto}
+#sampleTag{color:var(--red);font-size:13px;font-weight:650}
+.lens{margin-top:15px;padding:16px;background:#ffdf98;border-radius:14px}
+.lens label,.lens small{display:block;letter-spacing:0;color:var(--ink);font-size:14px}
+.lens input{max-width:105px;padding:8px 12px;margin:0 0 0 12px;font-size:16px}
+.lens output{display:block;font-weight:700;margin:10px 0}
+.recall::backdrop{background:var(--paper)}
+@media(max-width:850px){.cases small{width:100%}}
+.steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);margin-top:28px;padding:24px 0}
 .steps>div{padding:0 10%;font-weight:550}
 .steps>div+div{border-left:1px solid var(--line)}
 .steps small{display:block;margin-bottom:6px}
 footer{text-align:center;padding:12px 0 24px;font-weight:600}
+#upload{border:1px dashed #aa958c;background:transparent}
+.fileHint{font-size:12px;color:var(--muted);text-align:center;margin:6px 0}
+.privacyNote{font-size:14px;color:var(--muted)}
+.privacyNote summary{font-size:13px}
+#intake :is(label,#who){letter-spacing:0;font-size:15px}
+#intake .choices button{padding:10px 8px}
+#intake .primary{font-size:17px}
+.term details{font-size:14px}
+.term details summary{padding:4px 0}
+.term details p{margin:5px 0;overflow-wrap:anywhere}
 .privacy{font-size:14px;color:var(--muted)}
 details{margin:10px 0;overflow-wrap:anywhere}
 details>div{padding:16px;background:var(--paper);border-radius:12px;font-size:19px;margin-top:10px}
@@ -118,3 +138,20 @@ h1{font-size:40px}
 #export button,#confirm button{flex-basis:100%}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}button:hover:enabled{transform:none}}
+#voices,#progress{display:flex;flex-wrap:wrap;gap:8px}
+#voices button{flex:1;background:#fff0d1}
+#progress button{padding:6px 12px;background:#ffe8d6;font-size:13px;min-height:40px;border:0}
+#progress .same{background:#d6efdf;color:#185744}
+.term .recheck{background:none;color:var(--red);padding:4px 0;min-height:38px;font-size:14px}
+.term .recheck:hover:enabled{background:#ffedcf}
+.term:focus{outline:2px solid var(--ink)}
+#listenDemo{border:none;color:var(--red);background:none;padding:8px 0;display:block}
+#story{width:min(96vw,560px);padding:14px}
+#story canvas{max-height:60dvh;width:auto;max-width:100%;margin:auto;aspect-ratio:1}
+#story p{margin:8px 2px 0;font-size:14px}
+#story button{margin:5px 0 0;padding:10px}
+@media print{
+ body:has(#export:not([hidden])) :is(header,footer,article>*:not(#agreement),#agreement>*:not(#preview),#preview details){display:none}
+ body:has(#export:not([hidden])) :is(main,#agreement){margin:auto;padding:0;width:100%;border:0;box-shadow:none}
+ #preview canvas{max-height:92vh;object-fit:contain;print-color-adjust:exact}
+}

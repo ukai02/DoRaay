@@ -1,3 +1,4 @@
+import {checkUnderstanding,chooseCheck} from './check.mjs'
 const labels={
  en:['English','Work & quantity','Price','Materials','Advance','Finish date','Included in price','Excluded from price','total','per foot','per day','per item','Customer · Confirm','Worker · Confirm','Both confirmed','Review together','Plywood'],
  hi:['हिन्दी','काम और मात्रा','कीमत','सामग्री','अग्रिम','पूरा करने की तारीख','कीमत में शामिल','कीमत में शामिल नहीं','कुल','प्रति फुट','प्रति दिन','प्रति वस्तु','ग्राहक · पुष्टि करें','कारीगर · पुष्टि करें','दोनों ने पुष्टि की','साथ में जाँचें','प्लाईवुड'],
@@ -91,11 +92,14 @@ const pick=s=>document.querySelector(s)
 let epoch=0
 export function clearCard(){
  epoch++
+ const panel=pick('#voices')
+ panel.querySelector('audio')?.pause()
+ panel.replaceChildren()
  for(const s of ['#agreement','#confirm','#export'])pick(s).hidden=true
  pick('#preview').replaceChildren()
  for(const b of document.querySelectorAll('#agreement button'))b.onclick=null
 }
-export async function prepareCard(rows,notes,state,demo){
+export async function prepareCard(rows,notes,state,demo,reopen){
  clearCard()
  const id=epoch,languages=notes.map(n=>n.language)
  const meta=(demo?'SAMPLE  /  ':'')+'v'+state.version+'  /  '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})
@@ -106,6 +110,37 @@ export async function prepareCard(rows,notes,state,demo){
    const cols=await buildCard(rows,languages)
    await document.fonts.ready
    if(epoch!==id)return
+   const voices=pick('#voices'),player=document.createElement('audio')
+   player.controls=true
+   player.hidden=true
+   const clips=new Map()
+   let turn=0
+   for(const {lang,words,lines} of cols){
+     const btn=document.createElement('button')
+     btn.textContent='▶ '+words[0]+' · '+({hi:'सुनें',te:'వినండి',en:'Listen'})[lang]
+     btn.lang=lang
+     btn.onclick=async()=>{
+       const requestId=++turn
+       player.pause()
+       player.hidden=true
+       notice.textContent='Preparing audio…'
+       try{
+         if(!clips.has(lang)){
+           const r=await fetch('/readback?lang='+lang,{method:'POST',headers:{'X-DoRaay':'1'},body:JSON.stringify({lines:lines.map(pair=>pair.join(', '))}),signal:AbortSignal.timeout(30000)})
+           if(!r.ok)throw Error()
+           clips.set(lang,(await r.json()).audio)
+         }
+         if(id!==epoch||turn!==requestId)return
+         player.src='data:audio/wav;base64,'+clips.get(lang)
+         player.hidden=false
+         player.setAttribute('aria-label',words[0])
+         notice.textContent=''
+         await player.play()
+       }catch{if(id===epoch&&turn===requestId)notice.textContent=player.hidden?'Audio unavailable. Retry or review the text.':'Press play to listen.'}
+     }
+     voices.append(btn)
+   }
+   voices.append(player)
    function draw(){
      const ready=state.confirmed.every(Boolean)
      const canvas=paint(cols,meta,ready)
@@ -131,15 +166,24 @@ export async function prepareCard(rows,notes,state,demo){
      large.open=!!box.querySelector('details[open]')
      box.replaceChildren(canvas,large)
      pick('#confirm').hidden=false
-     pick('#confirmStatus').textContent=ready?'Both confirmed · version '+state.version:'Read both columns before confirming. Edit the notes if anything is wrong.'
+     pick('#confirmStatus').textContent=ready?'Both confirmed · version '+state.version:'Read or listen in your language. Confirm only if all five terms are correct.'
      document.querySelectorAll('#confirm button').forEach((btn,i)=>{
        btn.disabled=state.confirmed[i]
        btn.textContent=state.confirmed[i]?['Customer ✓','Worker ✓'][i]:labels[languages[i]][12+i]
-       btn.onclick=()=>{state.confirmed[i]=true;draw()}
+       btn.onclick=()=>{
+         if(id!==epoch)return
+         turn++
+         player.pause()
+         notice.textContent=''
+         const chosen=chooseCheck(rows)
+         const confirm=()=>{if(id===epoch){state.confirmed[i]=true;draw()}}
+         checkUnderstanding(chosen,languages[i],confirm,reason=>{if(id===epoch)reopen(chosen,reason)})
+       }
      })
      notice.textContent=''
      if(!ready)return
      pick('#export').hidden=false
+     pick('#print').onclick=()=>{player.pause();window.print()}
      const download=pick('#download'),share=pick('#share'),copy=pick('#copy')
      share.hidden=true
      download.disabled=true
@@ -172,7 +216,7 @@ export async function prepareCard(rows,notes,state,demo){
    notice.textContent='Could not verify the translation. Check the notes or retry.'
    const retry=document.createElement('button')
    retry.textContent='Retry card'
-   retry.onclick=()=>prepareCard(rows,notes,state,demo)
+   retry.onclick=()=>prepareCard(rows,notes,state,demo,reopen)
    box.replaceChildren(retry)
  }
 }

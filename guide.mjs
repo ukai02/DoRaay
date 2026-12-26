@@ -24,6 +24,17 @@ export async function guide(topic,lang,call,cache){
  cache.set(id,value)
  return value
 }
+export async function readback(data,lang,call){
+ const lines=data?.lines
+ if(!['hi','te','en'].includes(lang)||!Array.isArray(lines)||lines.length!==5||
+   lines.some(line=>typeof line!=='string'||!line.trim()||line.length>280||/[<>]/.test(line)))throw Error('Invalid terms')
+ const currency={hi:'रुपये',te:'రూపాయలు',en:'rupees'}[lang]
+ const text=lines.join('. ').replace(/₹([\d,]+(?:\.\d+)?)/g,(_,n)=>n.replaceAll(',','')+' '+currency)+'.'
+ if(text.length>650)throw Error('Too long')
+ const r=await call('text-to-speech',{model:'bulbul:v4-flash',language_code:lang+'-IN',text,output_audio_codec:'wav'})
+ if(!r.audios?.[0]?.startsWith('UklGR'))throw Error('Invalid audio')
+ return {audio:r.audios[0]}
+}
 export async function workAnswer(data,lang,call){
  const input=data?.answer?.trim()
  if(!input||input.length>160)throw Error('Invalid answer')

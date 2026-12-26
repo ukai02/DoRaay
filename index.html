@@ -13,7 +13,7 @@
 <p>Compare two voice notes before work begins. Clear up differences in your own languages and share one agreement card.</p>
 <button class="primary" id="quick">Try the wardrobe demo →</button>
 <button id="begin">Start your own job</button>
-<p class="fine">No sign-in or microphone needed for the demo.</p>
+<button id="listenDemo">▶ Hear both sides</button><p class="fine">No sign-in or microphone needed for the demo.</p>
 </div>
 <div class="example">
 <img src="scene.svg" width="580" height="365" alt="A homeowner and a carpenter discussing a wooden wardrobe">
@@ -22,20 +22,25 @@
 <div class="bubble other"><small>CARPENTER · తెలుగు</small><p>“That’s for labour alone.”</p></div>
 <div class="ask">Who pays for the plywood?</div>
 </div>
+<div class="cases"><small>TRY A DIFFERENT JOB</small><button id="rate">₹500 total or per foot? ↗</button><button id="advance">The missing advance ↗</button><a href="/day2.mp4" target="_blank" rel="noopener">Watch 15s demo ↗</a></div>
 <div class="steps"><div><small>01　 SPEAK</small>Take turns on one phone.</div><div><small>02　 COMPARE</small>Hear what needs an answer.</div><div><small>03　 SHARE</small>Keep a copy in both languages.</div></div>
 </div>
 <small hidden>01 &nbsp; / &nbsp; 03 &nbsp; &nbsp; VOICE NOTES</small>
 <h1 hidden>What did you agree on?</h1>
 <p hidden id="intro">Two voices. One understanding. Take turns on one phone. Each person describes the job in their own words.</p>
-<section hidden>
+<section id="intake" hidden>
 <div id="who"></div>
-<p class="privacy">Record with permission. Avoid personal details.</p>
+<p class="privacy">Record with permission. Both people will see the notes. Avoid personal details.</p>
 <label for="lang">Speaking language</label>
 <select id="lang"><option value="hi">हिन्दी · Hindi</option><option value="te">తెలుగు · Telugu</option><option value="en">English</option></select>
 <h2 id="prompt"></h2>
 <button id="record" class="primary">● &nbsp; Record voice note</button>
 <div class="choices"><button id="type">Type a note</button>
 <button id="sample">Try a sample instead</button></div>
+<input id="fileInput" type="file" accept=".wav,.m4a,.webm,.ogg,audio/wav,audio/mp4,audio/ogg,audio/webm" hidden>
+<button id="upload">Choose a saved voice note</button>
+<p class="fileHint">WAV · M4A · WebM · OGG　 /　 4 MB</p>
+<details class="privacyNote"><summary>How notes are used</summary>Audio and text go to Sarvam for processing. Notes stay in this tab until reset or refresh. Only the five reviewed terms appear on the shared card.</details>
 <p id="status" role="status"></p>
 <audio hidden controls></audio>
 <div id="review" hidden><label for="words">Check the words and amounts before continuing</label>
@@ -45,20 +50,23 @@
 <article hidden>
 <small>02 &nbsp; / &nbsp; 03 &nbsp; &nbsp; COMPARE NOTES</small>
 <h1>Do we agree?</h1>
+<p id="sampleTag" hidden></p>
 <p id="summary" role="status"></p>
 <button id="retry" hidden>Try again</button>
+<nav id="progress" aria-label="Review topics" hidden></nav>
 <div id="comparison"></div>
-<section id="agreement" hidden><small>03　 /　 03　　AGREEMENT CARD</small><h2>Check your shared terms</h2><div id="preview"></div><div id="confirm" hidden><strong id="confirmStatus"></strong><button>Customer</button><button>Worker</button></div><div id="export" hidden><button class="primary" id="download">Download PNG ↓</button><button id="share">Share card ↗</button><button id="copy">Copy text</button></div><p role="status" id="notice"></p></section>
+<section id="agreement" hidden><small>03　 /　 03　　AGREEMENT CARD</small><h2>Check your shared terms</h2><div id="preview"></div><div id="voices"></div><div id="confirm" hidden><strong id="confirmStatus"></strong><button>Customer</button><button>Worker</button></div><div id="export" hidden><button class="primary" id="download">Download PNG ↓</button><button id="share">Share card ↗</button><button id="print">Print / PDF</button><button id="copy">Copy text</button></div><p role="status" id="notice"></p></section>
 <h2>Original notes</h2><div id="notes"></div>
 <p>Check the interpretation together. This review does not verify identity or create a signature.</p>
 </article>
-<section id="editor" hidden>
+<section id="editor" role="dialog" aria-modal="true" aria-labelledby="editQuestion" hidden>
 <h2 id="editQuestion"></h2>
 <label for="edit0">Customer’s revised words</label><textarea id="edit0" rows="3" maxlength="2000"></textarea>
 <label for="edit1">Worker’s revised words</label><textarea id="edit1" rows="3" maxlength="2000"></textarea>
 <p>Each person should revise their own note. Saving discards individual clarifications and resets both confirmations.</p>
 <button id="save" class="primary">Compare again</button><button id="cancel">Cancel</button>
 </section>
+<dialog id="story"><canvas width="1080" height="1080" aria-label="Playback of two sample notes and their comparison"></canvas><p role="status"></p><button id="continue" class="primary" disabled>Review the comparison →</button><button id="dismiss">Close</button></dialog>
 <footer>Powered by Sarvam AI</footer>
 </main>
 <script type="module" src="app.js"></script>

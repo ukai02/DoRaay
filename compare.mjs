@@ -57,11 +57,13 @@ function explicit(key,text){
    }
  }
  if(key==='materials'){
+   if(/\b(?:not|never)\s+(?:including|labou?r only)|\b(?:owner|customer)\s+(?:supplies|buys)\s+(?!the (?:materials|plywood)|materials|plywood)/i.test(text))return
    const out=/labou?r (?:only|alone)|(?:customer|owner) (?:supplies|buys)|(?:plywood|materials?) (?:excluded|extra|not included)|కూల[ిీ] మాత్రమే|सिर्फ मजदूरी/i.exec(text)
    const inc=/\b(?:including|includes) (?:plywood|materials?)|(?:plywood|materials?) (?:is |are )?included|प्लाईवुड और म(?:ज़?|ज़)दूरी दोनों शामिल(?!\s+नहीं)/i.exec(text)
    if(out||inc)return match(out||inc,out&&inc?'?':out?'excluded':'included')
  }
  if(key==='price'||key==='advance'){
+   if(key==='advance'&&/\b(?:no advance|zero advance|no deposit)\b/i.test(text)&&!/\badvance\s*(?:of )?₹/i.test(text))return match(/no advance|zero advance|no deposit/i.exec(text),'0')
    const amounts=[...text.matchAll(/(?:₹|rs\.?\s*|inr\s*)\s*(\d+(?:,\d+)*(?:\.\d+)?)|\b(\d+(?:,\d+)*(?:\.\d+)?)\s*(?:rupees|रुपये)/gi)]
    const sums=amounts.filter(m=>{
      const advance=/\badvance\s*(?:of |is )?$/i.test(text.slice(0,m.index))||/^\s*advance\b/i.test(text.slice(m.index+m[0].length))
@@ -80,9 +82,22 @@ function explicit(key,text){
    }
    if(sums.length>1&&!/sorry|i mean|correction/i.test(text.slice(sums.at(-2).index,final.index)))return
    const amount=(final[1]||final[2]).replaceAll(',','')
+   if(key==='price'){
+     if(/लगभग|करीब|సుమారు|దాదాపు|approx|maybe|about|\d\s*[-–]\s*₹?\d/i.test(text.replace(/\d{4}-\d\d-\d\d/g,'')))return match(final,'?')
+     const nativeRate=/प्रति\s*(फुट|दिन|घंटा)|हर\s*(फुट|दिन)|ఒక్కో\s*(అడుగు|రోజు)|అడుగుకు|రోజుకు|గంటకు/.exec(text)
+     if(nativeRate){
+       const rate=/फुट|అడుగు/.test(nativeRate[0])?'foot':/दिन|రోజు/.test(nativeRate[0])?'day':'hour'
+       return {quote:text,value:amount+' per '+rate}
+     }
+     if(/\b(?:each|daily|hourly|weekly|monthly)\b|\ba (?:day|foot|month|week|piece|metre|meter|minute|year)\b|\ban hour\b|प्रति|की दर|చొప్పున/i.test(text))return
+   }
    const unit=/\bper\s+((?:square )?\w+)|\/\s*(ft|day|hour)/i.exec(text)
    if(/approx|about|maybe|\bor |lakh|crore|\d\s*[-–]\s*₹?\d|\d\s*k\b/i.test(text.replace(/\d{4}-\d\d-\d\d/g,'')))return match(final,'?')
    if(key==='advance')return match(final,amount)
-   return {quote:unit?text:final[0],value:amount+(unit?' per '+(unit[1]||unit[2]).toLowerCase():' total')}
+   const rawUnit=unit&&(unit[1]||unit[2]).toLowerCase()
+   const canonical=({ft:'foot',feet:'foot',piece:'item','square feet':'square foot'})[rawUnit]||rawUnit
+   if(unit&&/\btotal\b/i.test(text))return match(final,'?')
+   if(!unit&&/\/\s*[a-z]+/i.test(text))return
+   return {quote:unit?text:final[0],value:amount+(unit?' per '+canonical:' total')}
  }
 }

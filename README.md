@@ -50,3 +50,13 @@ Use Wrangler 4 with your own Worker name in wrangler.jsonc. Run `node build-work
 After all five topics match, read the card or expand the large-text version. If both people use one language, the second column is English (Hindi for two English speakers). Sarvam translates the agreed work description and nonstandard rate units. Amounts, percentages and dates are formatted locally. A translation failure blocks confirmation. Both people confirm on the same device before PNG export, text copy or native file sharing where supported. These are personal summaries with no identity check. The demo is labeled SAMPLE. Revisions clear both confirmations and invalidate the current export, but do not retract copies already shared.
 
 Run all offline tests with node --test. The illustration is an original SVG shipped with the Worker.
+
+## Day 2 walkthrough
+
+[Watch the 15-second live recording](https://doraay-ukai.o-aay.workers.dev/day2.mp4) or [open the app](https://doraay-ukai.o-aay.workers.dev/). Select **Hear both sides** to play Bulbul’s fictional Hindi and Telugu clips, see the Saaras transcripts and compare the terms with Sarvam 105B. Audio waveforms are derived from decoded samples. The two English examples show a rate mismatch and a missing advance.
+
+- A ₹500 flat quote and ₹500 per foot can differ by ₹4,500 over ten feet. The calculator changes only the example, never the terms.
+- Each participant can record, type or choose a short saved WAV, M4A, WebM or OGG up to 4 MB. Codec support depends on the browser and transcription service. Only use audio you have permission to share with Sarvam.
+- Resolve the open rows, inspect **What changed?** and listen to each column before confirming. The read-back sends the displayed column to Bulbul on demand. A missed final check reopens that topic for both. A new agreement can be printed or saved as PDF from the browser.
+- For the wardrobe example, try excluding plywood, setting a ₹5,000 advance and choosing 15 January 2027. Both must independently select the same terms and recall the materials decision. This is a comprehension aid, not identity verification.
+- Run node --test *.test.mjs for offline coverage. Include public/day2.mp4 when deploying with Wrangler. Only fictional audio is used in the public clip.

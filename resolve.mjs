@@ -1,3 +1,4 @@
+import {localNumber,units} from './check.mjs'
 const strings={
  en:['Customer','Worker','Listen','Pass to the worker','Compare answers','Included in price','Customer pays separately','Total','Per foot','Per day','Per item','Leave open','Enter your answer','Audio unavailable. Retry','Start my turn','Answers differ. Discuss and retry.','Both answered','Your answer','Check the translation','Voice guide','Enter the amount in rupees'],
  hi:['ग्राहक','कारीगर','सुनें','फ़ोन कारीगर को दें','जवाब मिलाएँ','कीमत में शामिल','ग्राहक अलग से भुगतान करेगा','कुल','प्रति फुट','प्रति दिन','प्रति वस्तु','अभी तय नहीं','अपना जवाब दें','आवाज़ उपलब्ध नहीं। फिर कोशिश करें','मेरी बारी शुरू करें','जवाब अलग हैं। बात करके फिर कोशिश करें।','दोनों ने जवाब दिया','आपका जवाब','अनुवाद जाँचें','आवाज़ में सवाल','रुपयों में राशि डालें'],
@@ -55,6 +56,8 @@ export function clarify(row,notes,done){
        listen.hidden=true
        next.disabled=false
      }catch{
+       if(epoch!==id)return
+       next.disabled=false
        title.textContent=row.question
        title.lang='en'
        listen.textContent=s[13]
@@ -87,7 +90,11 @@ export function clarify(row,notes,done){
        input.placeholder=s[20]
      }
      field.append(input)
-     if(topic==='price')unit=options(['total','per foot','per day','per item'].map((v,j)=>[v,s[j+7]]))
+     if(topic==='price'){
+       const extra={hi:['प्रति घंटा','प्रति वर्ग फुट'],te:['గంటకు','చదరపు అడుగుకు'],en:['Per hour','Per square foot']}
+       const labels=[...s.slice(7,11),...extra[lang]]
+       unit=options(units.map((v,j)=>[v,labels[j]]))
+     }
    }
    const error=add('div','','warning')
    error.role='status'
@@ -97,8 +104,8 @@ export function clarify(row,notes,done){
      if(unit&&!unit.value||row.key!=='materials'&&!raw){error.textContent=s[12];return}
      if(row.key==='materials')value=unit.value
      if(topic==='price'||topic==='advance'){
-       if(!/^\d{1,9}(\.\d{1,2})?$/.test(raw)||topic==='price'&&!Number(raw)){error.textContent=s[20];return}
-       value=String(Number(raw))+(unit?' '+unit.value:'')
+       if(!localNumber(raw)||topic==='price'&&localNumber(raw)==='0'){error.textContent=s[20];return}
+       value=localNumber(raw)+(unit?' '+unit.value:'')
      }
      if(topic==='work'){
        next.disabled=true

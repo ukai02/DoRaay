@@ -1,18 +1,34 @@
 const $=s=>document.querySelector(s)
 const lang=$('#lang'), record=$('#record'), audio=$('audio'), status=$('#status')
+const upload=$('#upload'),fileInput=$('#fileInput')
 const sample=$('#sample'), words=$('#words'), next=$('#next')
 const prompts={
- hi:'क्या काम होगा, कितने में और कब तक? सामान कौन खरीदेगा?',
- te:'ఏ పని, ఎంత ఖర్చు, ఎప్పటిలోగా? సామగ్రి ఎవరు కొంటారు?',
- en:'What work, at what price, by when? Who buys materials?'
+ hi:'क्या काम होगा, कितने में और कब तक? सामान कौन खरीदेगा? कितना अग्रिम देना है?',
+ te:'ఏ పని, ఎంత ఖర్చు, ఎప్పటిలోగా? సామగ్రి ఎవరు కొంటారు? ముందుగా ఎంత చెల్లించాలి?',
+ en:'What work, at what rate, by which date? Who buys materials? How much is due upfront?'
 }
 const roles=['Customer','Worker'], notes=[]
-let recorder, timer
+let recorder, timer, draftIsSample=false
+const intake={
+ hi:['ग्राहक','कारीगर','बोलने की भाषा','आवाज़ रिकॉर्ड करें','लिखें','नमूना सुनें','शब्द और रकम जाँचें','सेव करें और फ़ोन दें','दोनों की तुलना करें','पहले अनुमति लें। दोनों को नोट दिखेंगे। निजी जानकारी न दें।','रिकॉर्डिंग रोकें','पहले कुछ लिखें या बोलें।','माइक उपलब्ध नहीं है। लिखें या नमूना चुनें।','आवाज़ को लिख रहे हैं…','सुनकर जाँचें और ज़रूरत हो तो सुधारें।'],
+ te:['కస్టమర్','పనివారు','మాట్లాడే భాష','వాయిస్ రికార్డ్ చేయండి','టైప్ చేయండి','నమూనా వినండి','పదాలు, మొత్తాలు తనిఖీ చేయండి','సేవ్ చేసి ఫోన్ ఇవ్వండి','రెండూ పోల్చండి','అనుమతితో రికార్డ్ చేయండి. ఇద్దరికీ నోట్స్ కనిపిస్తాయి. వ్యక్తిగత వివరాలు ఇవ్వవద్దు.','ఆపండి','ముందుగా చెప్పండి లేదా టైప్ చేయండి.','మైక్ అందుబాటులో లేదు. టైప్ చేయండి లేదా నమూనా ఎంచుకోండి.','మాటలను రాస్తున్నాం…','విని తనిఖీ చేసి, అవసరమైతే సరిచేయండి.'],
+ en:['Customer','Worker','Speaking language','Record voice note','Type a note','Try a sample','Check the words and amounts','Save & pass phone','Compare both notes','Record with permission. Both people will see the notes. Avoid personal details.','Stop recording','Please add a note before continuing.','Microphone unavailable. Type your note or try a sample.','Transcribing…','Listen and correct anything that sounds off.']
+}
+const ui=()=>intake[lang.value]
 function showPrompt(){
  $('#prompt').textContent=prompts[lang.value]
  $('#prompt').lang=lang.value
- $('#who').textContent=roles[notes.length]+' · '+(notes.length+1)+' of 2'
- next.textContent=notes.length?'Compare both notes →':'Save & pass phone →'
+ const s=ui()
+ $('#who').textContent=s[notes.length]+' · '+(notes.length+1)+' / 2'
+ $('#intake').lang=lang.value
+ $('label[for="lang"]').textContent=s[2]
+ record.textContent='● '+s[3]
+ $('#type').textContent=s[4]
+ sample.textContent=s[5]
+ upload.textContent={en:'Choose a saved voice note',hi:'सेव की हुई रिकॉर्डिंग चुनें',te:'సేవ్ చేసిన వాయిస్ నోట్ ఎంచుకోండి'}[lang.value]
+ $('label[for="words"]').textContent=s[6]
+ next.textContent=s[notes.length+7]+' →'
+ $('.privacy').textContent=s[9]
 }
 function clearClip(){
  URL.revokeObjectURL(audio.src)
@@ -22,7 +38,7 @@ function clearClip(){
  words.value=status.textContent=''
 }
 function busy(value){
- lang.disabled=sample.disabled=record.disabled=$('#type').disabled=next.disabled=words.disabled=value
+ upload.disabled=lang.disabled=sample.disabled=record.disabled=$('#type').disabled=next.disabled=words.disabled=value
 }
 async function request(path,body){
  const response=await fetch('/'+path+'?lang='+lang.value,{method:'POST',headers:{'X-DoRaay':'1'},body})
@@ -39,11 +55,11 @@ async function processClip(clip){
    }
    audio.src=URL.createObjectURL(clip)
    audio.hidden=false
-   status.textContent='Transcribing…'
+   status.textContent=ui()[13]
    words.value=await (await request('transcribe',clip)).text()
    words.lang=lang.value
    $('#review').hidden=false
-   status.textContent='Transcript ready. Play the clip to check it.'
+   status.textContent=ui()[14]
  }catch(e){
    status.textContent=e.message+' Type your note below to continue.'
    openEditor()
@@ -55,7 +71,7 @@ function stop(){
  if(recorder?.state==='recording') recorder.stop()
  recorder?.stream.getTracks().forEach(t=>t.stop())
  record.classList.remove('live')
- record.textContent='●  Record voice note'
+ record.textContent='● '+ui()[3]
 }
 record.onclick=async()=>{
  if(recorder?.state==='recording') return stop()
@@ -64,6 +80,7 @@ record.onclick=async()=>{
  try{
    stream=await navigator.mediaDevices.getUserMedia({audio:true})
    clearClip()
+   draftIsSample=false
    recorder=new MediaRecorder(stream)
    const chunks=[]
    recorder.ondataavailable=e=>chunks.push(e.data)
@@ -72,14 +89,14 @@ record.onclick=async()=>{
    record.disabled=false
    record.classList.add('live')
    let seconds=25
-   record.textContent='■  Stop recording · 25s'
+   record.textContent='■ '+ui()[10]+' · 25s'
    timer=setInterval(()=>{
-     record.textContent='■  Stop recording · '+(--seconds)+'s'
+     record.textContent='■ '+ui()[10]+' · '+(--seconds)+'s'
      if(!seconds) stop()
    },1000)
  }catch{
    stream?.getTracks().forEach(t=>t.stop())
-   status.textContent='Microphone unavailable. Type your note below or try a sample.'
+   status.textContent=ui()[12]
    busy(false)
    openEditor()
  }
@@ -91,7 +108,20 @@ function openEditor(){
 }
 $('#type').onclick=openEditor
 words.oninput=()=>{status.textContent=''}
-sample.onclick=()=>processClip()
+upload.onclick=()=>fileInput.click()
+fileInput.onchange=async()=>{
+ const file=fileInput.files[0]
+ fileInput.value=''
+ if(!file)return
+ const mime=({'audio/x-wav':'audio/wav','audio/x-m4a':'audio/mp4','video/mp4':'audio/mp4','video/webm':'audio/webm'})[file.type]||file.type
+ if(!['audio/wav','audio/mp4','audio/webm','audio/ogg'].includes(mime)||!file.size||file.size>4000000){
+   status.textContent='Choose a WAV, M4A, WebM or OGG file up to 4 MB.'
+   return
+ }
+ draftIsSample=false
+ await processClip(file.slice(0,file.size,mime))
+}
+sample.onclick=()=>{draftIsSample=true;processClip()}
 lang.onchange=()=>{
  showPrompt()
  words.lang=lang.value
@@ -99,13 +129,15 @@ lang.onchange=()=>{
 }
 next.onclick=()=>{
  if(!words.value.trim()){
-   status.textContent='Please add a note before continuing.'
+   status.textContent=ui()[11]
    return words.focus()
  }
+ demo=demo||draftIsSample
+ draftIsSample=false
  notes.push({text:words.value.trim(),language:lang.value})
  clearClip()
  if(notes.length===1){
-   lang.value='te'
+   lang.value=lang.value==='te'?'hi':lang.value==='en'?'en':'te'
    showPrompt()
  }else{
    for(const el of document.querySelectorAll('main > :is(small,h1,p,section)')) el.hidden=true
@@ -116,13 +148,19 @@ next.onclick=()=>{
 }
 const welcome=$('#welcome')
 new MutationObserver(()=>{$('#reset').hidden=!welcome.hidden; $('.languages').hidden=welcome.hidden}).observe(welcome,{attributes:true})
-$('#reset').onclick=()=>location.reload()
+$('#reset').onclick=()=>{
+ if(!demo&&(notes.length||words.value||recorder?.state==='recording')){
+   if(!confirm('Discard these notes and any unshared changes?'))return
+ }
+ location.reload()
+}
 showPrompt()
 import {prepareCard,clearCard} from './card.mjs'
 import {revision} from './review.mjs'
 import {clarify} from './resolve.mjs'
 $('#quick').onclick=async()=>{
  const button=$('#quick')
+ $('#listenDemo').disabled=true
  button.disabled=true
  button.textContent='Listening to both notes…'
  let pair
@@ -156,6 +194,29 @@ $('#begin').onclick=()=>{
  document.querySelectorAll('main > :is(small,h1,p,section:not(#editor))').forEach(e=>e.hidden=false)
  window.scrollTo(0,0)
 }
+import {priceLens} from './check.mjs'
+import {listenDemo} from './story.mjs'
+$('#listenDemo').onclick=()=>listenDemo((pair,rows)=>{
+ demo=true
+ notes.push(...pair)
+ welcome.hidden=true
+ $('article').hidden=false
+ runComparison(rows)
+})
+const samples={
+ rate:['One shelf. ₹500 total. Materials included. Advance ₹100. Finish by 2027-01-15.','One shelf. ₹500 per foot. Materials included. Advance ₹100. Finish by 2027-01-15.'],
+ advance:['One table. ₹8000 total. Materials included. Advance ₹2000. Finish by 2027-01-15.','One table. ₹8000 total. Materials included. Finish by 2027-01-15.']
+}
+for(const [name,lines] of Object.entries(samples)){
+ $('#'+name).onclick=()=>{
+   if(notes.length)return
+   demo=true
+   notes.push(...lines.map(text=>({text,language:'en'})))
+   welcome.hidden=true
+   $('article').hidden=false
+   runComparison()
+ }
+}
 let demo=false, state={version:1,confirmed:[false,false]}, comparing=false
 const names={work:'Work & quantity',price:'Price',materials:'Materials',advance:'Advance',deadline:'Finish date'}
 const labels={same:'✓ Matches',different:'↔ Different answers',missing:'○ Missing',unclear:'? Unclear'}
@@ -176,11 +237,22 @@ function display(row,side){
 }
 function render(rows){
  const open=rows.filter(r=>r.status!=='same')
- $('#summary').textContent=open.length?open.length+' of 5 topics need your attention.':'All five topics appear to match. Check the original notes.'
+ $('#summary').textContent=open.length?open.length+' of 5 topics '+(open.length===1?'needs':'need')+' your attention.':'All five topics appear to match. Check the original notes.'
+ const progress=$('#progress')
+ progress.hidden=false
+ progress.replaceChildren()
+ for(const r of rows){
+   const b=element('button',(r.status==='same'?'✓ ':'○ ')+names[r.key],r.status)
+   b.onclick=()=>{const target=$('#topic-'+r.key);target.focus({preventScroll:true});target.scrollIntoView({block:'center'})}
+   progress.append(b)
+ }
  const list=$('#comparison')
  list.replaceChildren()
  for(const row of rows){
+   row.originalStatus??=row.status
    const card=element('div','','term '+row.status)
+   card.id='topic-'+row.key
+   card.tabIndex=-1
    const head=element('div','','row')
    head.append(element('strong',names[row.key]),element('span',labels[row.status],'badge'))
    card.append(head)
@@ -193,46 +265,85 @@ function render(rows){
    })
    card.append(sides)
    if(row.response)card.append(element('p',row.response,'response'))
-   if(row.status!=='same'||row.response){
-     card.append(element('p',row.question,'question'))
+   if(row.previous){
+     const previous=element('details','')
+     previous.append(element('summary','What changed?'))
+     row.previous.forEach((v,i)=>previous.append(element('p',roles[i]+' · '+v+' → '+display(row,row.sides[i]))))
+     card.append(previous)
+   }
+   {
+     if(row.key==='price'&&row.status==='different'){
+       const [a,b]=row.sides.map(s=>s.value.split(' '))
+       if(a.slice(1).join(' ')!==b.slice(1).join(' '))card.append(element('p','Different units. Agree on what one payment covers before comparing amounts.','warning'))
+       else if(a[1]==='total')card.append(element('p','The two totals are ₹'+Math.abs(Number(a[0])-Number(b[0])).toLocaleString('en-IN')+' apart.','warning'))
+     }
+     if(row.key==='price'&&row.status==='different')priceLens(card,row.sides.map(s=>s.value))
+     if(row.status!=='same')card.append(element('p',row.question,'question'))
      const edit=element('button','▶  Listen & answer · सुनें · వినండి')
-     edit.onclick=()=>clarify(row,notes,(sides,same,response)=>{
+     edit.onclick=()=>{
+       document.querySelectorAll('audio').forEach(a=>a.pause())
+       clarify(row,notes,(sides,same,response)=>{
        state=revision(state)
+       row.previous=row.sides.map(s=>display(row,s))
        row.sides=sides
        row.status=same?'same':'different'
        row.response=response
        render(rows)
        if(rows.every(r=>r.status==='same'))return $('#agreement').scrollIntoView({block:'start'})
-       list.children[rows.indexOf(row)].scrollIntoView({block:'center'})
-     })
+       const target=same?rows.find(r=>r.status!=='same'):row
+       $('#topic-'+target.key).scrollIntoView({block:'center'})
+       })
+     }
+     if(row.status==='same'){
+       edit.textContent='Review again'
+       edit.className='recheck'
+     }
      card.append(edit)
    }
    list.append(card)
  }
  clearCard()
- if(!open.length)prepareCard(rows,notes,state,demo)
+ if(!open.length)prepareCard(rows,notes,state,demo,(row,reason)=>{
+   state=revision(state)
+   row.status='unclear'
+   row.response=reason+' Both people need to answer again.'
+   render(rows)
+   $('#topic-'+row.key).scrollIntoView({block:'center'})
+ })
 }
 function editNote(i,question='Review both accounts separately'){
  if(comparing)return
+ document.querySelectorAll('audio').forEach(a=>a.pause())
  $('#editQuestion').textContent=question
  notes.forEach((n,j)=>$('#edit'+j).value=n.text)
  $('#editor').hidden=false
+ $('article').inert=true
+ $('#reset').disabled=true
  $('#edit'+i).focus()
 }
-$('#cancel').onclick=()=>$('#editor').hidden=true
+function closeEditor(){
+ $('#editor').hidden=true
+ $('article').inert=false
+ $('#reset').disabled=false
+}
+$('#cancel').onclick=closeEditor
+$('#editor').onkeydown=e=>{if(e.key==='Escape')closeEditor()}
 $('#save').onclick=()=>{
  const revised=notes.map((n,i)=>({...n,text:$('#edit'+i).value.trim()}))
  if(revised.some(n=>!n.text))return $('#editQuestion').textContent='Both notes are required.'
  notes.splice(0,2,...revised)
  state=revision(state)
- $('#editor').hidden=true
+ closeEditor()
  runComparison()
 }
 $('#retry').onclick=runComparison
-async function runComparison(){
+async function runComparison(prepared){
  if(comparing)return
  clearCard()
+ $('#sampleTag').hidden=!demo
+ $('#sampleTag').textContent='SAMPLE   /   Fictional job'
  comparing=true
+ $('#progress').hidden=true
  $('#comparison').replaceChildren()
  $('#notes').replaceChildren()
  $('#retry').hidden=true
@@ -253,6 +364,7 @@ async function runComparison(){
  })
  window.scrollTo(0,0)
  try{
+   if(Array.isArray(prepared))return render(prepared)
    const r=await request('compare',JSON.stringify(notes.map(n=>n.text)))
    render(await r.json())
  }catch(error){
