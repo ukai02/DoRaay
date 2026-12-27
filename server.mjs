@@ -1,9 +1,14 @@
 import {createServer} from 'node:http'
+import {readQuote} from './quote.mjs'
 import {compare} from './compare.mjs'
 import {guide,workAnswer,topics,readback} from './guide.mjs'
 import {readFile} from 'node:fs/promises'
 
 const examples = {
+  ta:'அலமாரிக்கு நாற்பத்தைந்தாயிரம் ரூபாய். பொருட்களும் கூலியும் இதில் அடங்கும்.',
+  mr:'कपाटाचे पंचेचाळीस हजार रुपये. यात साहित्य आणि मजुरी दोन्ही समाविष्ट आहेत.',
+  kn:'ಕಪಾಟಿಗೆ ನಲವತ್ತೈದು ಸಾವಿರ ರೂಪಾಯಿ. ಸಾಮಗ್ರಿ ಮತ್ತು ಕೂಲಿ ಎರಡೂ ಸೇರಿವೆ.',
+  bn:'আলমারির দাম পঁয়তাল্লিশ হাজার টাকা। এর মধ্যে উপকরণ আর মজুরি দুটোই আছে।',
   hi: 'अलमारी के पैंतालीस हज़ार रुपये में प्लाईवुड और मज़दूरी दोनों शामिल हैं।',
   te: 'అలమారాకు నలభై ఐదు వేల రూపాయలు కూలీ మాత్రమే. ప్లైవుడ్ మీరు కొనాలి.',
   en: 'The wardrobe costs forty five thousand rupees including plywood and labour.'
@@ -13,11 +18,11 @@ async function sarvam(path, body) {
   const key = process.env.SARVAM_API_KEY
   if (!key) throw Error('Set SARVAM_API_KEY before starting the server.')
   const headers = {'api-subscription-key':key}
-  if (!(body instanceof FormData)) {
+  if (body!==undefined && !(body instanceof FormData)) {
     headers['Content-Type']='application/json'
     body=JSON.stringify(body)
   }
-  const r=await fetch('https://api.sarvam.ai/'+path,{method:'POST',headers,body,signal:AbortSignal.timeout(30000)})
+  const r=await fetch('https://api.sarvam.ai/'+path,{method:body===undefined?'GET':'POST',headers,body,signal:AbortSignal.timeout(30000)})
   if (!r.ok) throw Error('Sarvam '+path+' returned '+r.status)
   return r.json()
 }
@@ -25,8 +30,14 @@ async function sarvam(path, body) {
 const assets={'/':'index.html','/review.mjs':'review.mjs','/app.js':'app.js','/style.css':'style.css'}
 const types={'/':'text/html','/review.mjs':'text/javascript','/app.js':'text/javascript','/style.css':'text/css'}
 let requests=[]
+assets['/languages.mjs']='languages.mjs'
+types['/languages.mjs']='text/javascript'
+assets['/history.mjs']='history.mjs'
+types['/history.mjs']='text/javascript'
 assets['/check.mjs']='check.mjs'
 types['/check.mjs']='text/javascript'
+assets['/day3.mp4']='public/day3.mp4'
+types['/day3.mp4']='video/mp4'
 assets['/day2.mp4']='public/day2.mp4'
 types['/day2.mp4']='video/mp4'
 assets['/story.mjs']='story.mjs'
@@ -52,6 +63,16 @@ createServer(async(req,res)=>{
     requests=requests.filter(t=>Date.now()-t<60000)
     if(requests.length>=24) return send(429,'Please try again in one minute.')
     requests.push(Date.now())
+    if(pathname==='/quote'){
+      const parts=[]
+      let size=0
+      for await(const part of req){
+        size+=part.length
+        if(size>3000000)return send(413,'Photo too large')
+        parts.push(part)
+      }
+      return send(200,await readQuote(new Blob(parts,{type:req.headers['content-type']}),sarvam))
+    }
     if(pathname==='/guide'){
       const topic=searchParams.get('topic')
       if(!Object.hasOwn(topics,topic))return send(400,'Invalid topic')

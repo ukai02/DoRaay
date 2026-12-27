@@ -2,14 +2,15 @@ const $=s=>document.querySelector(s)
 const lang=$('#lang'), record=$('#record'), audio=$('audio'), status=$('#status')
 const upload=$('#upload'),fileInput=$('#fileInput')
 const sample=$('#sample'), words=$('#words'), next=$('#next')
-const prompts={
+import {vocabulary} from './languages.mjs'
+const prompts={...vocabulary('prompt'),
  hi:'क्या काम होगा, कितने में और कब तक? सामान कौन खरीदेगा? कितना अग्रिम देना है?',
  te:'ఏ పని, ఎంత ఖర్చు, ఎప్పటిలోగా? సామగ్రి ఎవరు కొంటారు? ముందుగా ఎంత చెల్లించాలి?',
  en:'What work, at what rate, by which date? Who buys materials? How much is due upfront?'
 }
 const roles=['Customer','Worker'], notes=[]
 let recorder, timer, draftIsSample=false
-const intake={
+const intake={...vocabulary('intake'),
  hi:['ग्राहक','कारीगर','बोलने की भाषा','आवाज़ रिकॉर्ड करें','लिखें','नमूना सुनें','शब्द और रकम जाँचें','सेव करें और फ़ोन दें','दोनों की तुलना करें','पहले अनुमति लें। दोनों को नोट दिखेंगे। निजी जानकारी न दें।','रिकॉर्डिंग रोकें','पहले कुछ लिखें या बोलें।','माइक उपलब्ध नहीं है। लिखें या नमूना चुनें।','आवाज़ को लिख रहे हैं…','सुनकर जाँचें और ज़रूरत हो तो सुधारें।'],
  te:['కస్టమర్','పనివారు','మాట్లాడే భాష','వాయిస్ రికార్డ్ చేయండి','టైప్ చేయండి','నమూనా వినండి','పదాలు, మొత్తాలు తనిఖీ చేయండి','సేవ్ చేసి ఫోన్ ఇవ్వండి','రెండూ పోల్చండి','అనుమతితో రికార్డ్ చేయండి. ఇద్దరికీ నోట్స్ కనిపిస్తాయి. వ్యక్తిగత వివరాలు ఇవ్వవద్దు.','ఆపండి','ముందుగా చెప్పండి లేదా టైప్ చేయండి.','మైక్ అందుబాటులో లేదు. టైప్ చేయండి లేదా నమూనా ఎంచుకోండి.','మాటలను రాస్తున్నాం…','విని తనిఖీ చేసి, అవసరమైతే సరిచేయండి.'],
  en:['Customer','Worker','Speaking language','Record voice note','Type a note','Try a sample','Check the words and amounts','Save & pass phone','Compare both notes','Record with permission. Both people will see the notes. Avoid personal details.','Stop recording','Please add a note before continuing.','Microphone unavailable. Type your note or try a sample.','Transcribing…','Listen and correct anything that sounds off.']
@@ -25,7 +26,7 @@ function showPrompt(){
  record.textContent='● '+s[3]
  $('#type').textContent=s[4]
  sample.textContent=s[5]
- upload.textContent={en:'Choose a saved voice note',hi:'सेव की हुई रिकॉर्डिंग चुनें',te:'సేవ్ చేసిన వాయిస్ నోట్ ఎంచుకోండి'}[lang.value]
+ upload.textContent={...vocabulary('upload'),en:'Choose a saved voice note',hi:'सेव की हुई रिकॉर्डिंग चुनें',te:'సేవ్ చేసిన వాయిస్ నోట్ ఎంచుకోండి'}[lang.value]
  $('label[for="words"]').textContent=s[6]
  next.textContent=s[notes.length+7]+' →'
  $('.privacy').textContent=s[9]
@@ -38,7 +39,7 @@ function clearClip(){
  words.value=status.textContent=''
 }
 function busy(value){
- upload.disabled=lang.disabled=sample.disabled=record.disabled=$('#type').disabled=next.disabled=words.disabled=value
+ $('#scan').disabled=upload.disabled=lang.disabled=sample.disabled=record.disabled=$('#type').disabled=next.disabled=words.disabled=value
 }
 async function request(path,body){
  const response=await fetch('/'+path+'?lang='+lang.value,{method:'POST',headers:{'X-DoRaay':'1'},body})
@@ -108,6 +109,31 @@ function openEditor(){
 }
 $('#type').onclick=openEditor
 words.oninput=()=>{status.textContent=''}
+const photo=$('#photo')
+$('#scan').onclick=()=>photo.click()
+photo.onchange=async()=>{
+ const file=photo.files[0]
+ photo.value=''
+ if(!file)return
+ if(!['image/png','image/jpeg'].includes(file.type)||file.size>3000000){
+   status.textContent='Choose JPG or PNG up to 3 MB.'
+   return
+ }
+ if(words.value.trim()&&!confirm('Replace this draft with the quotation?'))return
+ busy(true)
+ status.textContent='Reading the quotation…'
+ try{
+   const response=await fetch('/quote?lang='+lang.value,{method:'POST',headers:{'X-DoRaay':'1'},body:file,signal:AbortSignal.timeout(45000)})
+   if(!response.ok)throw Error()
+   const text=await response.text()
+   clearClip()
+   draftIsSample=false
+   words.value=text
+   status.textContent='Check the extracted words, prices and units against the original before continuing.'
+ }catch{
+   status.textContent='Photo could not be read. Try a closer crop or type the terms.'
+ }finally{busy(false);openEditor()}
+}
 upload.onclick=()=>fileInput.click()
 fileInput.onchange=async()=>{
  const file=fileInput.files[0]
@@ -137,7 +163,7 @@ next.onclick=()=>{
  notes.push({text:words.value.trim(),language:lang.value})
  clearClip()
  if(notes.length===1){
-   lang.value=lang.value==='te'?'hi':lang.value==='en'?'en':'te'
+   lang.value=changing?versions.at(-1).notes[1].language:lang.value==='te'?'hi':lang.value==='hi'?'te':lang.value
    showPrompt()
  }else{
    for(const el of document.querySelectorAll('main > :is(small,h1,p,section)')) el.hidden=true
@@ -146,10 +172,13 @@ next.onclick=()=>{
  }
  window.scrollTo(0,0)
 }
+import {baseline,drawerExample,snapshot,fixedGap} from './history.mjs'
+const versions=[]
+let changing=false
 const welcome=$('#welcome')
 new MutationObserver(()=>{$('#reset').hidden=!welcome.hidden; $('.languages').hidden=welcome.hidden}).observe(welcome,{attributes:true})
 $('#reset').onclick=()=>{
- if(!demo&&(notes.length||words.value||recorder?.state==='recording')){
+ if((versions.some(v=>!v.demo)||!demo)&&(versions.length||notes.length||words.value||recorder?.state==='recording')){
    if(!confirm('Discard these notes and any unshared changes?'))return
  }
  location.reload()
@@ -188,6 +217,16 @@ $('#quick').onclick=async()=>{
    $('#welcome').hidden=true
    $('article').hidden=false
    runComparison()
+}
+$('#drawers').onclick=()=>{
+ if(notes.length)return
+ demo=changing=true
+ versions.push(baseline())
+ notes.push(...drawerExample.map(text=>({text,language:'en'})))
+ state=revision(state)
+ welcome.hidden=true
+ $('article').hidden=false
+ runComparison()
 }
 $('#begin').onclick=()=>{
  $('#welcome').hidden=true
@@ -235,7 +274,53 @@ function display(row,side){
  }
  return side.value
 }
+function showChanges(rows){
+ const host=$('#changes')
+ const last=versions.at(-1)
+ if(!last)return
+ host.hidden=false
+ host.replaceChildren()
+ host.append(element('small',changing?'REVIEW A CHANGE':'PREVIOUS VERSIONS'))
+ const money=n=>'₹'+Math.abs(n).toLocaleString('en-IN')
+ for(const v of versions.slice().reverse()){
+   const details=element('details','')
+   const prior=k=>v.rows.find(r=>r.key===k)
+   details.append(element('summary','v'+v.version+' · '+display(prior('price'),prior('price').sides[0])+' · '+(v.demo?'Sample':'Confirmed')))
+   for(const r of v.rows)details.append(element('p',names[r.key]+' · '+display(r,r.sides[0])))
+   host.append(details)
+ }
+ if(rows){
+   const old=k=>last.rows.find(r=>r.key===k).sides[0].value
+   const changes=rows.filter(r=>r.sides.some(s=>s?.value!==old(r.key)))
+   const prices=rows.find(r=>r.key==='price').sides.map(s=>s?.value)
+   const priceRow=rows.find(r=>r.key==='price')
+   priceRow.changedTotal=priceRow.status==='same'&&prices[0]!==old('price')
+   const diff=fixedGap(...prices)
+   const delta=fixedGap(old('price'),prices[0])
+   const title=diff===null?'Check the revised terms':diff?money(diff)+' apart':delta===null?'Check the pricing unit':delta?money(delta)+(delta>0?' more':' less')+' than v'+last.version:'Same total'
+   host.append(element('h2',title),element('p',changes.length?'Review changes to '+changes.map(r=>names[r.key]).join(', '):'No changes detected. Check the notes.'))
+ }
+ if(changing){
+   host.append(element('p','The last confirmed version stays in place until both people confirm. History lasts in this tab until refresh.'))
+   const undo=element('button','Discard change')
+   undo.onclick=()=>{
+     if(comparing||!$('#editor').hidden||record.disabled||recorder?.state==='recording'||!confirm('Discard this revision and return to the confirmed version?'))return
+     versions.pop()
+     changing=false
+     host.hidden=true
+     state={version:last.version,confirmed:[true,true]}
+     demo=last.demo
+     notes.splice(0,notes.length,...last.notes)
+     clearClip()
+     document.querySelectorAll('main > :is(small,h1,p,section)').forEach(e=>e.hidden=true)
+     $('article').hidden=false
+     runComparison(last.rows)
+   }
+   host.append(undo)
+ }
+}
 function render(rows){
+ showChanges(rows)
  const open=rows.filter(r=>r.status!=='same')
  $('#summary').textContent=open.length?open.length+' of 5 topics '+(open.length===1?'needs':'need')+' your attention.':'All five topics appear to match. Check the original notes.'
  const progress=$('#progress')
@@ -279,7 +364,7 @@ function render(rows){
      }
      if(row.key==='price'&&row.status==='different')priceLens(card,row.sides.map(s=>s.value))
      if(row.status!=='same')card.append(element('p',row.question,'question'))
-     const edit=element('button','▶  Listen & answer · सुनें · వినండి')
+     const edit=element('button','▶  Listen & answer')
      edit.onclick=()=>{
        document.querySelectorAll('audio').forEach(a=>a.pause())
        clarify(row,notes,(sides,same,response)=>{
@@ -303,6 +388,7 @@ function render(rows){
    list.append(card)
  }
  clearCard()
+ if(open.length)$('#summary').textContent+=' Choose a highlighted topic, then Listen & answer.'
  if(!open.length)prepareCard(rows,notes,state,demo,(row,reason)=>{
    state=revision(state)
    row.status='unclear'
@@ -310,7 +396,31 @@ function render(rows){
    render(rows)
    $('#topic-'+row.key).scrollIntoView({block:'center'})
  })
+ $('#changeJob').onclick=()=>{
+   if(!state.confirmed.every(Boolean))return
+   versions.push(snapshot(rows,notes,state,demo))
+   changing=true
+   clearCard()
+   state=revision(state)
+   lang.value=notes[0].language
+   notes.length=0
+   clearClip()
+   $('article').hidden=true
+   $('#begin').onclick()
+   sample.hidden=true
+   $('#intro').textContent='Each person should describe the whole revised job, including the new total, materials, advance and date.'
+   showPrompt()
+   showChanges()
+ }
 }
+document.addEventListener('confirmed',()=>{
+ changing=false
+ $('#changes button')?.remove()
+ if(versions.length){
+   $('#changes small').textContent='VERSION HISTORY'
+   showChanges()
+ }
+})
 function editNote(i,question='Review both accounts separately'){
  if(comparing)return
  document.querySelectorAll('audio').forEach(a=>a.pause())
@@ -339,6 +449,7 @@ $('#save').onclick=()=>{
 $('#retry').onclick=runComparison
 async function runComparison(prepared){
  if(comparing)return
+ showChanges()
  clearCard()
  $('#sampleTag').hidden=!demo
  $('#sampleTag').textContent='SAMPLE   /   Fictional job'

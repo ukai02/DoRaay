@@ -1,5 +1,6 @@
 import {checkUnderstanding,chooseCheck} from './check.mjs'
-const labels={
+import {vocabulary} from './languages.mjs'
+const labels={...vocabulary('labels'),
  en:['English','Work & quantity','Price','Materials','Advance','Finish date','Included in price','Excluded from price','total','per foot','per day','per item','Customer · Confirm','Worker · Confirm','Both confirmed','Review together','Plywood'],
  hi:['हिन्दी','काम और मात्रा','कीमत','सामग्री','अग्रिम','पूरा करने की तारीख','कीमत में शामिल','कीमत में शामिल नहीं','कुल','प्रति फुट','प्रति दिन','प्रति वस्तु','ग्राहक · पुष्टि करें','कारीगर · पुष्टि करें','दोनों ने पुष्टि की','साथ में जाँचें','प्लाईवुड'],
  te:['తెలుగు','పని మరియు పరిమాణం','ధర','సామగ్రి','ముందస్తు చెల్లింపు','పూర్తి తేదీ','ధరలో కలిపి ఉంది','ధరలో కలపలేదు','మొత్తం','అడుగుకు','రోజుకు','ఒక్కో వస్తువుకు','కస్టమర్ · నిర్ధారించండి','పనివారు · నిర్ధారించండి','ఇద్దరూ నిర్ధారించారు','కలిసి తనిఖీ చేయండి','ప్లైవుడ్']
@@ -97,7 +98,7 @@ export function clearCard(){
  panel.replaceChildren()
  for(const s of ['#agreement','#confirm','#export'])pick(s).hidden=true
  pick('#preview').replaceChildren()
- for(const b of document.querySelectorAll('#agreement button'))b.onclick=null
+ for(const b of document.querySelectorAll('#agreement button:not(#changeJob)'))b.onclick=null
 }
 export async function prepareCard(rows,notes,state,demo,reopen){
  clearCard()
@@ -117,7 +118,7 @@ export async function prepareCard(rows,notes,state,demo,reopen){
    let turn=0
    for(const {lang,words,lines} of cols){
      const btn=document.createElement('button')
-     btn.textContent='▶ '+words[0]+' · '+({hi:'सुनें',te:'వినండి',en:'Listen'})[lang]
+     btn.textContent='▶ '+words[0]+' · '+({...vocabulary('listen'),hi:'सुनें',te:'వినండి',en:'Listen'})[lang]
      btn.lang=lang
      btn.onclick=async()=>{
        const requestId=++turn
@@ -182,6 +183,8 @@ export async function prepareCard(rows,notes,state,demo,reopen){
      })
      notice.textContent=''
      if(!ready)return
+     document.querySelectorAll('#comparison button,#notes button').forEach(b=>b.hidden=true)
+     document.dispatchEvent(new Event('confirmed'))
      pick('#export').hidden=false
      pick('#print').onclick=()=>{player.pause();window.print()}
      const download=pick('#download'),share=pick('#share'),copy=pick('#copy')

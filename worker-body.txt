@@ -11,6 +11,10 @@ const recent=(usage.get(ip)||[]).filter(t=>now-t<60000)
 if(recent.length>=24||total>=500)return send('Demo limit reached. Try later.',429)
 usage.set(ip,[...recent,now]);total++
 try{
+ if(pathname==='/quote'){
+  if(!Number(req.headers.get('content-length'))||Number(req.headers.get('content-length'))>3000000)return send('Invalid size',413)
+  return send(await readQuote(await req.blob(),sarvam))
+ }
  if(pathname==='/guide'){
   const topic=searchParams.get('topic')
   if(!Object.hasOwn(topics,topic))return send('Invalid topic',400)

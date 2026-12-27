@@ -4,6 +4,16 @@ A shared phone for two accounts of a job. Built for the Sarvam Year-End Hackatho
 
 A customer thinks ₹45,000 includes plywood. The carpenter means labour alone. Can they catch that difference before work starts?
 
+[Open DoRaay](https://doraay-ukai.o-aay.workers.dev/) · [Watch a silent change-order walkthrough](https://doraay-ukai.o-aay.workers.dev/day3.mp4)
+
+## Review a changed job
+
+Try **Two extra drawers**. The original wardrobe cost ₹45,000. One side still expects that total and the other expects ₹48,000. Open Price and independently enter the revised amount and unit. Both people must confirm the new terms. Expand a previous version to check it. After confirmation, choose **Change this job** and give two complete revised accounts, including unchanged terms. Discarding a revision restores the last confirmed version. History stays in this tab only and resets on refresh. Save each card separately.
+
+**Start your own job** supports Hindi, Telugu, Marathi, Tamil, Kannada, Bengali and English for participant input, guided clarification and card playback. Navigation and comparison labels are in English. Language quality still needs field testing.
+
+Under **Use a written quotation**, choose a cropped JPEG or PNG up to 3 MB to replace one person's note. Remove personal details and get consent before uploading. Sarvam Document AI processes the image remotely. Check the editable text carefully, particularly table columns and handwriting. The other person can then record or type their own account. Images are not included in the exported card.
+
 ## Run locally
 
 Use Node.js 22.13+ or 24, a modern browser and a [Sarvam API key](https://indus.sarvam.ai/). No npm dependencies.

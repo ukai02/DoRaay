@@ -40,6 +40,15 @@ button:disabled{cursor:default;opacity:.65}
 .bubble small{font-size:10px;letter-spacing:.05em;color:var(--ink)}
 .other{left:auto;right:0;background:#ffb599;transform:rotate(4deg);border-radius:20px 20px 3px}
 .ask{font-size:24px;margin:0;font-style:italic;letter-spacing:-.03em}
+.quoteUpload{margin:16px 0;padding:14px;border-radius:14px;background:#ffeed7;color:#321e39}
+.quoteUpload summary{cursor:pointer;font-weight:700}
+.quoteUpload p{font-size:15px;color:inherit}
+#changes{margin:1rem auto 2rem;max-width:680px;padding:22px;border-radius:20px;background:#321e39;color:#fff9ee;overflow-wrap:anywhere}
+#changes h2,#changes small{color:#ffdb96}
+#changes p{font-size:15px;color:#fff9ee;margin:8px 0}
+#changes summary{color:white;cursor:pointer;padding:10px 0}
+#changes button{background:none;color:#ffdb96;padding:6px 0;border:0;text-decoration:underline}
+@media print{#changes{display:none}}
 .cases{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-top:32px}
 .cases button,.cases a{color:var(--ink);background:none;border:0;border-bottom:1px solid #bc9f93;border-radius:0;text-decoration:none;font-size:14px;font-weight:600;padding:6px 0;min-height:0}
 .cases small{margin-right:auto}

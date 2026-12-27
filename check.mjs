@@ -32,7 +32,7 @@ export function priceLens(card,values){
  hint.textContent='Example only. This won’t change the quote.'
  const money=v=>'₹'+v.toLocaleString('en-IN',{maximumFractionDigits:2})
  input.oninput=()=>{
-   const result=estimate(values,input.value)
+   const result=estimate(values,localNumber(input.value))
    out.textContent=result?'Customer '+money(result.totals[0])+'  /  Worker '+money(result.totals[1])+'  ·  '+money(result.gap)+' apart':'Enter a positive quantity'+(unit==='items'?' in whole items.':'.')
  }
  input.oninput()
@@ -40,25 +40,28 @@ export function priceLens(card,values){
  card.append(panel)
 }
 
-const recall={
+import {vocabulary} from './languages.mjs'
+const recall={...vocabulary('recall'),
  en:['One last check','Is the cost of materials included in the price?','Included','Excluded','I’m unsure','Back','Is plywood included in the price?','Please discuss materials again.'],
  hi:['एक आखिरी जाँच','क्या कीमत में सामग्री का खर्च शामिल है?','शामिल है','शामिल नहीं है','मुझे पक्का नहीं पता','वापस','क्या कीमत में प्लाईवुड शामिल है?','सामग्री के बारे में फिर से बात करें।'],
  te:['చివరి తనిఖీ','సామగ్రి ఖర్చు ధరలో కలిపి ఉందా?','కలిపి ఉంది','కలపలేదు','నాకు ఖచ్చితంగా తెలియదు','వెనక్కి','ప్లైవుడ్ ధరలో కలిపి ఉందా?','సామగ్రి గురించి మళ్లీ మాట్లాడండి.']
 }
-const numeric={
+const numeric={...vocabulary('numeric'),
  en:['What price and unit did you settle on?','How much is due in advance?','What finish date did you agree on?','Check this term together.','Check my answer','Total','Per foot','Per day','Per item','Per hour','Per square foot'],
  hi:['आपने किस कीमत और इकाई पर सहमति दी?','अग्रिम राशि कितनी है?','काम पूरा करने की तारीख क्या है?','इस बात को फिर से जाँचें।','जवाब जाँचें','कुल','प्रति फुट','प्रति दिन','प्रति वस्तु','प्रति घंटा','प्रति वर्ग फुट'],
  te:['ఏ ధరకు, ఏ యూనిట్‌కు అంగీకరించారు?','ముందుగా ఎంత చెల్లించాలి?','పని పూర్తి చేసే తేదీ ఏది?','ఈ విషయాన్ని మళ్లీ పరిశీలించండి.','సమాధానం తనిఖీ చేయండి','మొత్తం','అడుగుకు','రోజుకు','ఒక్కో వస్తువుకు','గంటకు','చదరపు అడుగుకు']
 }
 export const units=['total','per foot','per day','per item','per hour','per square foot']
 export function chooseCheck(rows){
+ const changed=rows.find(r=>r.key==='price'&&r.changedTotal)
+ if(changed)return changed
  const topics=['price','materials','advance','deadline']
  const candidates=topics.map(k=>rows.find(r=>r.key===k)).filter(r=>r?.response)
  return candidates.find(r=>r.originalStatus==='different')||candidates[0]||rows.find(r=>r.key==='materials')
 }
 export function localNumber(raw){
  // Accept common Indian keyboard digits, but reject misplaced grouping commas.
- const s=raw.trim().replace(/[०-९౦-౯]/g,d=>String(d.charCodeAt(0)-(d<'౦'?0x966:0xc66)))
+ const s=raw.trim().replace(/[०-९౦-౯০-৯௦-௯೦-೯]/g,d=>String((d.charCodeAt(0)&15)-6))
  if(!/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.\d{1,2})?$/.test(s))return ''
  const amount=s.replaceAll(',','')
  return Number(amount)<=999999999.99?String(Number(amount)):''
