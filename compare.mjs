@@ -37,7 +37,7 @@ export async function compare(notes,call){
  })
 }
 function explicit(key,text){
- if((key==='price'||key==='advance')&&/[ঀ-৿஀-௿ಀ-೿]|प्रत्येक|दर |प्रतिदिन|आगाऊ|कपाट/.test(text))return
+ if((key==='price'||key==='advance')&&/[ঀ-৿஀-௿ಀ-೿਀-੿઀-૿ഀ-ൿ଀-୿]|प्रत्येक|दर |प्रतिदिन|आगाऊ|कपाट/.test(text))return
  const match=(m,value)=>({quote:m[0],value})
  const unsure=/\[?(?:inaudible|unclear)\]?|अस्पष्ट|వినబడలేదు/i.exec(text)
  if(unsure)return match(unsure,'?')

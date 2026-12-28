@@ -61,7 +61,7 @@ export function chooseCheck(rows){
 }
 export function localNumber(raw){
  // Accept common Indian keyboard digits, but reject misplaced grouping commas.
- const s=raw.trim().replace(/[०-९౦-౯০-৯௦-௯೦-೯]/g,d=>String((d.charCodeAt(0)&15)-6))
+ const s=raw.trim().replace(/[०-९౦-౯০-৯௦-௯೦-೯੦-੯૦-૯൦-൯୦-୯]/g,d=>String((d.charCodeAt(0)&15)-6))
  if(!/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.\d{1,2})?$/.test(s))return ''
  const amount=s.replaceAll(',','')
  return Number(amount)<=999999999.99?String(Number(amount)):''

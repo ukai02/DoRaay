@@ -1,0 +1,19 @@
+export class JobRoom{
+ constructor(ctx,env){this.ctx=ctx;this.env=env}
+ async alarm(){await this.ctx.storage.deleteAll()}
+ async fetch(req){
+  const msg=await req.json(),storage=this.ctx.storage
+  return this.ctx.blockConcurrencyWhile(async()=>{
+   if(msg.action==='create'){
+     const room=newRoom()
+     await storage.setAlarm(room.expires)
+     await storage.put('job',room)
+     return Response.json({id:msg.id,keys:room.keys})
+   }
+   const r=await roomAction(await storage.get('job'),msg,lines=>compare(lines,(path,body)=>roomSarvam(this.env,path,body)),examples)
+   if(r.next===null)await storage.deleteAll()
+   else if(r.next)await storage.put('job',r.next)
+   return Response.json(r.body,{status:r.status,headers:{'cache-control':'no-store'}})
+  })
+ }
+}

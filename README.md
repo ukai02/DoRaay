@@ -1,16 +1,32 @@
 # DoRaay
 
-A shared phone for two accounts of a job. Built for the Sarvam Year-End Hackathon, Open Initiative.
+Compare two accounts of a job on a shared phone or with a temporary invitation. Built for the Sarvam Year-End Hackathon, Open Initiative.
 
 A customer thinks ₹45,000 includes plywood. The carpenter means labour alone. Can they catch that difference before work starts?
 
-[Open DoRaay](https://doraay-ukai.o-aay.workers.dev/) · [Watch a silent change-order walkthrough](https://doraay-ukai.o-aay.workers.dev/day3.mp4)
+[Open DoRaay](https://doraay-ukai.o-aay.workers.dev/) · [Watch two screens resolve a ₹300 price gap](https://doraay-ukai.o-aay.workers.dev/day4.mp4) · [Watch a silent change-order walkthrough](https://doraay-ukai.o-aay.workers.dev/day3.mp4)
+
+## Compare from two phones
+
+- Select **Invite a second phone** to create a 30-minute comparison. Use Copy invite, the locally generated QR code or the WhatsApp link to invite the worker. Each link acts as a role, so share only the worker link and keep the customer URL private. Anyone with a role link can use that role. This does not authenticate a person.
+- Each side submits a complete note before the other side sees it. Review unresolved topics first. Open **Why was this flagged?** for highlighted excerpts and a spoken explanation. Select **Revise my note** to restate all five terms. Both confirmations reset on a revision. A missed check reopens the session. Save the card before the session ends. Either person can end the session.
+- **Save on device** stores a confirmed PNG and its rendered terms in IndexedDB. Original recordings and notes are excluded. **Saved cards** reopens, downloads or deletes the local copy. These are finished snapshots, not editable drafts. Browser data clearing removes them.
+- **Spot the difference** offers three short practice questions. Use the listening control above the microphone to hear intake guidance.
+- The local Node server stores shared sessions in memory. For local testing use two browser profiles on the same computer, as loopback links cannot reach another phone. The Worker version uses the JOBS Durable Object binding and a SQLite migration. The alarm deletes the room after 30 minutes, and reads check expiry. The local server uses Sarvam when configured with your own key. Automated browser tests use two separate profiles. Physical phones and native speaker review are still needed.
+- QR rendering uses Kazuhiko Arase’s qrcode-generator 2.0.4 (MIT, bundled in qr.mjs).
+
+### Try a two-minute comparison
+
+1. Open the invitation in another browser profile. Choose English and type a customer note such as “One shelf. ₹500 total. Materials included. Advance ₹100. Finish by 2027-01-15.”
+2. On the worker side, describe the same job with ₹800 total. The first note stays hidden until the second arrives.
+3. Look for the ₹300 difference and open the highlighted evidence. Discuss the actual price. For this example the worker revises the full note to ₹500.
+4. Check the five rows on both screens. Answer the materials question and confirm independently. Save the card on each device before ending the session.
 
 ## Review a changed job
 
-Try **Two extra drawers**. The original wardrobe cost ₹45,000. One side still expects that total and the other expects ₹48,000. Open Price and independently enter the revised amount and unit. Both people must confirm the new terms. Expand a previous version to check it. After confirmation, choose **Change this job** and give two complete revised accounts, including unchanged terms. Discarding a revision restores the last confirmed version. History stays in this tab only and resets on refresh. Save each card separately.
+Try **Two extra drawers**. The original wardrobe cost ₹45,000. One side still expects that total and the other expects ₹48,000. Open Price and independently enter the revised amount and unit. Both people must confirm the new terms. Expand a previous version to check it. After confirmation, choose **Change this job** and give two complete revised accounts, including unchanged terms. Discarding a revision restores the last confirmed version. Single-phone history stays in this tab and resets on refresh. Save each card separately.
 
-**Start your own job** supports Hindi, Telugu, Marathi, Tamil, Kannada, Bengali and English for participant input, guided clarification and card playback. Navigation and comparison labels are in English. Language quality still needs field testing.
+**Start your own job** supports Hindi, Telugu, Marathi, Tamil, Kannada, Bengali, Gujarati, Punjabi, Malayalam, Odia and English for participant input, guided clarification and card playback. Navigation and comparison labels are in English. Language quality still needs field testing.
 
 Under **Use a written quotation**, choose a cropped JPEG or PNG up to 3 MB to replace one person's note. Remove personal details and get consent before uploading. Sarvam Document AI processes the image remotely. Check the editable text carefully, particularly table columns and handwriting. The other person can then record or type their own account. Images are not included in the exported card.
 
@@ -31,7 +47,7 @@ Use Node.js 22.13+ or 24, a modern browser and a [Sarvam API key](https://indus.
 
 Without a microphone or API key, select **Start your own job**, then **Type a note** for each participant. The typed path works locally for note entry. AI comparison needs a configured key. If speech recognition fails, listen to the available recording and enter the words yourself. Changing the language keeps the draft intact.
 
-Only use consenting speakers. Audio goes to Sarvam for transcription and both notes go to Sarvam for comparison. The local server caches fictional sample audio in memory and does not write recordings to disk. Reset or refresh to discard the notes. The handoff provides no authentication. The local server listens on loopback. The hosted Worker uses basic per-instance demo limits, not a hard billing cap.
+Only use consenting speakers. Audio goes to Sarvam for transcription and both notes go to Sarvam for comparison. The local server caches fictional sample audio in memory and does not write recordings to disk. For single-phone jobs, reset or refresh to discard the notes. Temporary sessions remain available via the role links until expiry or explicit closure. The handoff provides no authentication. The local server listens on loopback. The hosted Worker uses basic per-instance demo limits, not a hard billing cap.
 
 ## Live integration check
 
@@ -57,7 +73,7 @@ Use Wrangler 4 with your own Worker name in wrangler.jsonc. Run `node build-work
 
 ## Bilingual agreement card
 
-After all five topics match, read the card or expand the large-text version. If both people use one language, the second column is English (Hindi for two English speakers). Sarvam translates the agreed work description and nonstandard rate units. Amounts, percentages and dates are formatted locally. A translation failure blocks confirmation. Both people confirm on the same device before PNG export, text copy or native file sharing where supported. These are personal summaries with no identity check. The demo is labeled SAMPLE. Revisions clear both confirmations and invalidate the current export, but do not retract copies already shared.
+After all five topics match, read the card or expand the large-text version. If both people use one language, the second column is English (Hindi for two English speakers). Sarvam translates the agreed work description and nonstandard rate units. Amounts, percentages and dates are formatted locally. A translation failure blocks confirmation. Both people confirm on a shared device or separately through their invitation links before PNG export, text copy or native file sharing where supported. These are personal summaries with no identity check. The demo is labeled SAMPLE. Revisions clear both confirmations and invalidate the current export, but do not retract copies already shared.
 
 Run all offline tests with node --test. The illustration is an original SVG shipped with the Worker.
 

@@ -5,6 +5,10 @@ import {guide,workAnswer,topics,readback} from './guide.mjs'
 import {readFile} from 'node:fs/promises'
 
 const examples = {
+  pa:'ਅਲਮਾਰੀ ਦੇ ਪੰਤਾਲੀ ਹਜ਼ਾਰ ਰੁਪਏ ਹਨ। ਸਾਮਾਨ ਅਤੇ ਮਜ਼ਦੂਰੀ ਦੋਵੇਂ ਸ਼ਾਮਲ ਹਨ।',
+  gu:'કબાટના પિસ્તાળીસ હજાર રૂપિયા છે. સામગ્રી અને મજૂરી બંને સામેલ છે.',
+  ml:'അലമാരയ്ക്ക് നാൽപ്പത്തയ്യായിരം രൂപ. സാധനങ്ങളും കൂലിയും ഇതിൽ ഉൾപ്പെടും.',
+  od:'ଆଲମାରୀ ପାଇଁ ପଇଁଚାଳିଶ ହଜାର ଟଙ୍କା। ସାମଗ୍ରୀ ଓ ମଜୁରି ଏଥିରେ ଅନ୍ତର୍ଭୁକ୍ତ।',
   ta:'அலமாரிக்கு நாற்பத்தைந்தாயிரம் ரூபாய். பொருட்களும் கூலியும் இதில் அடங்கும்.',
   mr:'कपाटाचे पंचेचाळीस हजार रुपये. यात साहित्य आणि मजुरी दोन्ही समाविष्ट आहेत.',
   kn:'ಕಪಾಟಿಗೆ ನಲವತ್ತೈದು ಸಾವಿರ ರೂಪಾಯಿ. ಸಾಮಗ್ರಿ ಮತ್ತು ಕೂಲಿ ಎರಡೂ ಸೇರಿವೆ.',
@@ -27,15 +31,23 @@ async function sarvam(path, body) {
   return r.json()
 }
 
+import {localRooms} from './room.mjs'
+const rooms=localRooms(lines=>compare(lines,sarvam),examples)
 const assets={'/':'index.html','/review.mjs':'review.mjs','/app.js':'app.js','/style.css':'style.css'}
 const types={'/':'text/html','/review.mjs':'text/javascript','/app.js':'text/javascript','/style.css':'text/css'}
 let requests=[]
+for(const name of ['qr','pair','vault','explain']){
+ assets['/'+name+'.mjs']=name+'.mjs'
+ types['/'+name+'.mjs']='text/javascript'
+}
 assets['/languages.mjs']='languages.mjs'
 types['/languages.mjs']='text/javascript'
 assets['/history.mjs']='history.mjs'
 types['/history.mjs']='text/javascript'
 assets['/check.mjs']='check.mjs'
 types['/check.mjs']='text/javascript'
+assets['/day4.mp4']='public/day4.mp4'
+types['/day4.mp4']='video/mp4'
 assets['/day3.mp4']='public/day3.mp4'
 types['/day3.mp4']='video/mp4'
 assets['/day2.mp4']='public/day2.mp4'
@@ -60,6 +72,13 @@ createServer(async(req,res)=>{
     const lang=searchParams.get('lang')
     if((pathname!=='/compare'&&!Object.hasOwn(examples,lang)) || req.method!=='POST' || req.headers['x-doraay']!=='1')
       return send(404,'Not found')
+    if(pathname==='/room'){
+      let raw=''
+      req.setEncoding('utf8')
+      for await(const part of req){raw+=part;if(raw.length>9000)return send(413,'Too long')}
+      const result=await rooms(JSON.parse(raw))
+      return send(result.status,JSON.stringify(result.body),'application/json')
+    }
     requests=requests.filter(t=>Date.now()-t<60000)
     if(requests.length>=24) return send(429,'Please try again in one minute.')
     requests.push(Date.now())

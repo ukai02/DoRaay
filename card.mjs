@@ -1,5 +1,6 @@
 import {checkUnderstanding,chooseCheck} from './check.mjs'
 import {vocabulary} from './languages.mjs'
+import {saveCard} from './vault.mjs'
 const labels={...vocabulary('labels'),
  en:['English','Work & quantity','Price','Materials','Advance','Finish date','Included in price','Excluded from price','total','per foot','per day','per item','Customer · Confirm','Worker · Confirm','Both confirmed','Review together','Plywood'],
  hi:['हिन्दी','काम और मात्रा','कीमत','सामग्री','अग्रिम','पूरा करने की तारीख','कीमत में शामिल','कीमत में शामिल नहीं','कुल','प्रति फुट','प्रति दिन','प्रति वस्तु','ग्राहक · पुष्टि करें','कारीगर · पुष्टि करें','दोनों ने पुष्टि की','साथ में जाँचें','प्लाईवुड'],
@@ -29,7 +30,7 @@ export async function buildCard(rows,languages,translate=localize){
    const name=await translate(work,lang)
    const rate=idx>=0?words[8+idx]:await translate(unit,lang)
    if(!name||!rate)throw Error()
-   const terms=[name,money(amount)+' '+rate,words[materials==='included'?6:7],advance.endsWith('%')?advance:money(advance),new Intl.DateTimeFormat(lang+'-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(deadline))]
+   const terms=[name,money(amount)+' '+rate,words[materials==='included'?6:7],advance.endsWith('%')?advance:money(advance),new Intl.DateTimeFormat((lang==='od'?'or':lang)+'-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(deadline))]
    return {lang,words,lines:terms.map((v,i)=>[words[i===2&&rows.find(r=>r.key==='materials').question?.includes('plywood')?16:i+1],v])}
  }))
 }
@@ -169,6 +170,7 @@ export async function prepareCard(rows,notes,state,demo,reopen){
      pick('#confirm').hidden=false
      pick('#confirmStatus').textContent=ready?'Both confirmed · version '+state.version:'Read or listen in your language. Confirm only if all five terms are correct.'
      document.querySelectorAll('#confirm button').forEach((btn,i)=>{
+       btn.hidden=!!state.remote&&state.remote.side!==i
        btn.disabled=state.confirmed[i]
        btn.textContent=state.confirmed[i]?['Customer ✓','Worker ✓'][i]:labels[languages[i]][12+i]
        btn.onclick=()=>{
@@ -177,7 +179,7 @@ export async function prepareCard(rows,notes,state,demo,reopen){
          player.pause()
          notice.textContent=''
          const chosen=chooseCheck(rows)
-         const confirm=()=>{if(id===epoch){state.confirmed[i]=true;draw()}}
+         const confirm=()=>{if(id===epoch){if(state.remote)return state.remote.confirm();state.confirmed[i]=true;draw()}}
          checkUnderstanding(chosen,languages[i],confirm,reason=>{if(id===epoch)reopen(chosen,reason)})
        }
      })
@@ -191,6 +193,15 @@ export async function prepareCard(rows,notes,state,demo,reopen){
      share.hidden=true
      download.disabled=true
      const text=cardText(cols,meta)
+     pick('#keep').onclick=async()=>{
+       if(!confirm('Save the confirmed card on this device? Anyone using this browser can open it. Original notes and audio are excluded.'))return
+       try{
+         const image=await new Promise(done=>canvas.toBlob(done,'image/png'))
+         if(!image)throw Error()
+         await saveCard({image,text,meta,price:cols[0].lines[1][1],title:cols[0].lines[0][1]})
+         notice.textContent='Saved on this device.'
+       }catch{notice.textContent='Storage unavailable. Download a PNG instead.'}
+     }
      copy.onclick=async()=>{
        try{await navigator.clipboard.writeText(text);if(epoch===id)notice.textContent='Copied both languages.'}
        catch{if(epoch===id)notice.textContent=text}

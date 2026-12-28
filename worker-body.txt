@@ -7,6 +7,22 @@ if(req.method==='GET'){
 if(req.method!=='POST'||req.headers.get('x-doraay')!=='1'||!Object.hasOwn(examples,lang))return send('Invalid request',400)
 const ip=req.headers.get('cf-connecting-ip'),now=Date.now()
 if(day!==Math.floor(now/86400000)){day=Math.floor(now/86400000);total=0;usage.clear()}
+if(pathname==='/room'){
+ if(!env.JOBS||Number(req.headers.get('content-length'))>9000)return send('Unavailable',400)
+ const raw=await req.text()
+ if(raw.length>9000)return send('Too long',413)
+ let msg
+ try{msg=JSON.parse(raw)}catch{return send('Invalid JSON',400)}
+ if(msg?.action==='create')msg.id=crypto.randomUUID()
+ if(!/^[0-9a-f-]{36}$/.test(msg?.id||''))return send('Invalid',400)
+ if(['create','note'].includes(msg.action)){
+   const k='room:'+ip, list=(usage.get(k)||[]).filter(t=>now-t<60000)
+   if(list.length>=10||total>=500)return send('Please try later',429)
+   usage.set(k,[...list,now]);total++
+ }
+ const stub=env.JOBS.get(env.JOBS.idFromName(msg.id))
+ return stub.fetch('https://session.internal/',{method:'POST',body:JSON.stringify(msg)})
+}
 const recent=(usage.get(ip)||[]).filter(t=>now-t<60000)
 if(recent.length>=24||total>=500)return send('Demo limit reached. Try later.',429)
 usage.set(ip,[...recent,now]);total++

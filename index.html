@@ -1,19 +1,20 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DoRaay · Check a job together</title>
 <link rel="stylesheet" href="style.css">
-<header><b><i></i>DoRaay</b><span class="languages">6 Indian languages + English</span><button id="reset" hidden>Start over ↻</button></header>
+<header><b><i></i>DoRaay</b><span class="languages">10 Indian languages + English</span><button id="saved">Saved cards</button><button id="reset" hidden>Start over ↻</button></header>
 <main>
-<div id="changes" hidden></div><div id="welcome">
+<div id="pair" hidden></div><div id="changes" hidden></div><div id="welcome">
 <div class="pitch">
 <small class="eyebrow">Two voices. One understanding.</small>
 <h1>Same price.<br><em>Different promises?</em></h1>
 <p>Compare voice notes or a written quote. Hear what differs in your own language and check the price again when the job changes.</p>
 <button class="primary" id="quick">Try the wardrobe demo →</button>
 <button id="begin">Start your own job</button>
-<button id="listenDemo">▶ Hear both sides</button><p class="fine">No sign-in or microphone needed for the demo.</p>
+<button id="remote">Invite a second phone ↗</button><button id="listenDemo">▶ Hear both sides</button><p class="fine">No sign-in or microphone needed for the demo.</p>
 </div>
 <div class="example">
 <img src="scene.svg" width="580" height="365" alt="A homeowner and a carpenter discussing a wooden wardrobe">
@@ -22,7 +23,7 @@
 <div class="bubble other"><small>CARPENTER · తెలుగు</small><p>“That’s for labour alone.”</p></div>
 <div class="ask">Who pays for the plywood?</div>
 </div>
-<div class="cases"><small>TRY A DIFFERENT JOB</small><button id="drawers">Two extra drawers · ₹3,000 more? ↗</button><button id="rate">₹500 total or per foot? ↗</button><button id="advance">The missing advance ↗</button><a href="/day3.mp4" target="_blank" rel="noopener">Watch a change ↗</a><a href="/day2.mp4" target="_blank" rel="noopener">Watch 15s demo ↗</a></div>
+<div class="cases"><small>TRY A DIFFERENT JOB</small><button id="challenge">Spot the difference ↗</button><button id="drawers">Two extra drawers · ₹3,000 more? ↗</button><button id="rate">₹500 total or per foot? ↗</button><button id="advance">The missing advance ↗</button><a href="/day4.mp4" target="_blank" rel="noopener">Watch two phones ↗</a><a href="/day3.mp4" target="_blank" rel="noopener">Watch a change ↗</a><a href="/day2.mp4" target="_blank" rel="noopener">Watch 15s demo ↗</a></div>
 <div class="steps"><div><small>01　 SPEAK</small>Take turns on one phone.</div><div><small>02　 COMPARE</small>Hear what needs an answer.</div><div><small>03　 SHARE</small>Keep a copy in both languages.</div></div>
 </div>
 <small hidden>01 &nbsp; / &nbsp; 03 &nbsp; &nbsp; VOICE NOTES</small>
@@ -32,8 +33,9 @@
 <div id="who"></div>
 <p class="privacy">Record with permission. Both people will see the notes. Avoid personal details.</p>
 <label for="lang">Speaking language</label>
-<select id="lang"><option value="hi">हिन्दी · Hindi</option><option value="te">తెలుగు · Telugu</option><option value="ta">தமிழ் · Tamil</option><option value="mr">मराठी · Marathi</option><option value="kn">ಕನ್ನಡ · Kannada</option><option value="bn">বাংলা · Bengali</option><option value="en">English</option></select>
+<select id="lang"><option value="hi">हिन्दी · Hindi</option><option value="te">తెలుగు · Telugu</option><option value="ta">தமிழ் · Tamil</option><option value="mr">मराठी · Marathi</option><option value="kn">ಕನ್ನಡ · Kannada</option><option value="bn">বাংলা · Bengali</option><option value="pa">ਪੰਜਾਬੀ · Punjabi</option><option value="ml">മലയാളം · Malayalam</option><option value="gu">ગુજરાતી · Gujarati</option><option value="od">ଓଡ଼ିଆ · Odia</option><option value="en">English</option></select>
 <h2 id="prompt"></h2>
+<button id="instructions">▶ Listen</button><audio id="helpVoice" controls hidden></audio>
 <button id="record" class="primary">● &nbsp; Record voice note</button>
 <div class="choices"><button id="type">Type a note</button>
 <button id="sample">Try a sample instead</button></div>
@@ -43,7 +45,7 @@
 <p class="fileHint">WAV · M4A · WebM · OGG　 /　 4 MB</p>
 <details class="privacyNote"><summary>How notes are used</summary>Audio and text go to Sarvam for processing. Notes stay in this tab until reset or refresh. Only the five reviewed terms appear on the shared card.</details>
 <p id="status" role="status"></p>
-<audio hidden controls></audio>
+<audio id="recording" hidden controls></audio>
 <div id="review" hidden><label for="words">Check the words and amounts before continuing</label>
 <textarea id="words" rows="4" autocomplete="off" maxlength="2000"></textarea>
 <button id="next" class="primary"></button></div>
@@ -56,7 +58,7 @@
 <button id="retry" hidden>Try again</button>
 <nav id="progress" aria-label="Review topics" hidden></nav>
 <div id="comparison"></div>
-<section id="agreement" hidden><small>03　 /　 03　　AGREEMENT CARD</small><h2>Check your shared terms</h2><div id="preview"></div><div id="voices"></div><div id="confirm" hidden><strong id="confirmStatus"></strong><button>Customer</button><button>Worker</button></div><div id="export" hidden><button class="primary" id="download">Download PNG ↓</button><button id="share">Share card ↗</button><button id="print">Print / PDF</button><button id="changeJob">Change this job →</button><button id="copy">Copy text</button></div><p role="status" id="notice"></p></section>
+<section id="agreement" hidden><small>03　 /　 03　　AGREEMENT CARD</small><h2>Check your shared terms</h2><div id="preview"></div><div id="voices"></div><div id="confirm" hidden><strong id="confirmStatus"></strong><button>Customer</button><button>Worker</button></div><div id="export" hidden><button class="primary" id="download">Download PNG ↓</button><button id="share">Share card ↗</button><button id="print">Print / PDF</button><button id="keep">Save on device</button><button id="changeJob">Change this job →</button><button id="copy">Copy text</button></div><p role="status" id="notice"></p></section>
 <h2>Original notes</h2><div id="notes"></div>
 <p>Check the interpretation together. This review does not verify identity or create a signature.</p>
 </article>

@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s)
-const lang=$('#lang'), record=$('#record'), audio=$('audio'), status=$('#status')
+const lang=$('#lang'), record=$('#record'), audio=$('#recording'), status=$('#status')
 const upload=$('#upload'),fileInput=$('#fileInput')
 const sample=$('#sample'), words=$('#words'), next=$('#next')
 import {vocabulary} from './languages.mjs'
@@ -15,12 +15,16 @@ const intake={...vocabulary('intake'),
  te:['కస్టమర్','పనివారు','మాట్లాడే భాష','వాయిస్ రికార్డ్ చేయండి','టైప్ చేయండి','నమూనా వినండి','పదాలు, మొత్తాలు తనిఖీ చేయండి','సేవ్ చేసి ఫోన్ ఇవ్వండి','రెండూ పోల్చండి','అనుమతితో రికార్డ్ చేయండి. ఇద్దరికీ నోట్స్ కనిపిస్తాయి. వ్యక్తిగత వివరాలు ఇవ్వవద్దు.','ఆపండి','ముందుగా చెప్పండి లేదా టైప్ చేయండి.','మైక్ అందుబాటులో లేదు. టైప్ చేయండి లేదా నమూనా ఎంచుకోండి.','మాటలను రాస్తున్నాం…','విని తనిఖీ చేసి, అవసరమైతే సరిచేయండి.'],
  en:['Customer','Worker','Speaking language','Record voice note','Type a note','Try a sample','Check the words and amounts','Save & pass phone','Compare both notes','Record with permission. Both people will see the notes. Avoid personal details.','Stop recording','Please add a note before continuing.','Microphone unavailable. Type your note or try a sample.','Transcribing…','Listen and correct anything that sounds off.']
 }
+let remote=null
 const ui=()=>intake[lang.value]
 function showPrompt(){
  $('#prompt').textContent=prompts[lang.value]
  $('#prompt').lang=lang.value
  const s=ui()
- $('#who').textContent=s[notes.length]+' · '+(notes.length+1)+' / 2'
+ $('#helpVoice').pause()
+ $('#helpVoice').hidden=true
+ $('#instructions').textContent='▶ '+({...vocabulary('listen'),hi:'सुनें',te:'వినండి',en:'Hear instructions'})[lang.value]
+ $('#who').textContent=s[remote?.side??notes.length]+(remote?'':' · '+(notes.length+1)+' / 2')
  $('#intake').lang=lang.value
  $('label[for="lang"]').textContent=s[2]
  record.textContent='● '+s[3]
@@ -28,10 +32,25 @@ function showPrompt(){
  sample.textContent=s[5]
  upload.textContent={...vocabulary('upload'),en:'Choose a saved voice note',hi:'सेव की हुई रिकॉर्डिंग चुनें',te:'సేవ్ చేసిన వాయిస్ నోట్ ఎంచుకోండి'}[lang.value]
  $('label[for="words"]').textContent=s[6]
- next.textContent=s[notes.length+7]+' →'
+ next.textContent=remote?({en:'Send my note',hi:'मेरा नोट भेजें',te:'నా నోట్ పంపండి',ta:'குறிப்பை அனுப்பு',mr:'माझी नोंद पाठवा',bn:'আমার নোট পাঠান',kn:'ನನ್ನ ಟಿಪ್ಪಣಿ ಕಳುಹಿಸಿ',gu:'મારી નોંધ મોકલો',ml:'കുറിപ്പ് അയയ്ക്കുക',pa:'ਮੇਰਾ ਨੋਟ ਭੇਜੋ',od:'ମୋ ନୋଟ୍ ପଠାନ୍ତୁ'}[lang.value]+' →'):s[notes.length+7]+' →'
  $('.privacy').textContent=s[9]
 }
+$('#instructions').onclick=async()=>{
+ const language=lang.value,player=$('#helpVoice')
+ $('#instructions').disabled=true
+ try{
+   const res=await fetch('/guide?topic=instructions&lang='+language,{method:'POST',headers:{'X-DoRaay':'1'}})
+   if(!res.ok)throw Error()
+   const data=await res.json()
+   if(language!==lang.value||$('#intake').hidden||recorder?.state==='recording')return
+   player.src='data:audio/wav;base64,'+data.audio
+   player.hidden=false
+   await player.play().catch(()=>{})
+ }catch{status.textContent='Audio unavailable. Read the prompt or retry.'}
+ finally{$('#instructions').disabled=false}
+}
 function clearClip(){
+ $('#helpVoice').pause()
  URL.revokeObjectURL(audio.src)
  audio.removeAttribute('src')
  audio.load()
@@ -157,6 +176,11 @@ next.onclick=()=>{
  if(!words.value.trim()){
    status.textContent=ui()[11]
    return words.focus()
+ }
+ if(remote){
+   busy(true)
+   remote.send({text:words.value.trim(),language:lang.value}).finally(()=>busy(false))
+   return
  }
  demo=demo||draftIsSample
  draftIsSample=false
@@ -333,7 +357,7 @@ function render(rows){
  }
  const list=$('#comparison')
  list.replaceChildren()
- for(const row of rows){
+ for(const row of [...rows].sort((a,b)=>Number(a.status==='same')-Number(b.status==='same'))){
    row.originalStatus??=row.status
    const card=element('div','','term '+row.status)
    card.id='topic-'+row.key
@@ -349,6 +373,7 @@ function render(rows){
      sides.append(col)
    })
    card.append(sides)
+   if(row.status!=='same')explain(card,row,notes)
    if(row.response)card.append(element('p',row.response,'response'))
    if(row.previous){
      const previous=element('details','')
@@ -383,13 +408,14 @@ function render(rows){
        edit.textContent='Review again'
        edit.className='recheck'
      }
-     card.append(edit)
+     if(!remote)card.append(edit)
    }
    list.append(card)
  }
  clearCard()
- if(open.length)$('#summary').textContent+=' Choose a highlighted topic, then Listen & answer.'
+ if(!remote&&open.length)$('#summary').textContent+=' Choose a highlighted topic, then Listen & answer.'
  if(!open.length)prepareCard(rows,notes,state,demo,(row,reason)=>{
+   if(remote)return remote.reopen()
    state=revision(state)
    row.status='unclear'
    row.response=reason+' Both people need to answer again.'
@@ -419,6 +445,38 @@ document.addEventListener('confirmed',()=>{
  if(versions.length){
    $('#changes small').textContent='VERSION HISTORY'
    showChanges()
+ }
+})
+import {setupPair} from './pair.mjs'
+import {explain,challenge} from './explain.mjs'
+$('#challenge').onclick=challenge
+setupPair({
+ hide(){
+   if(recorder?.state==='recording'){recorder.onstop=null;stop();busy(false)}
+   // Local saved cards remain available while a remote session refreshes.
+   document.querySelectorAll('dialog[open]:not(.library)').forEach(d=>d.close())
+   document.querySelectorAll('main > :is(small,h1,p,section,article)').forEach(e=>e.hidden=true)
+   clearCard()
+   clearClip()
+   notes.length=0
+ },
+ write(side,n,session){
+   remote=session
+   $('#begin').onclick()
+   $('#intro').textContent='Describe the whole job, including price, materials, advance and date. Text goes to the shared session. Speech and photos are processed by Sarvam.'
+   $('.privacyNote').hidden=true
+   sample.hidden=true
+   if(n)lang.value=n.language
+   showPrompt()
+   if(n){words.value=n.text;openEditor()}
+ },
+ compare(view,session){
+   remote=session
+   state={version:view.version,confirmed:view.confirmed,remote}
+   notes.push(...view.notes)
+   $('article').hidden=false
+   $('#changeJob').hidden=true
+   runComparison(view.rows)
  }
 })
 function editNote(i,question='Review both accounts separately'){
@@ -470,7 +528,7 @@ async function runComparison(prepared){
      player.src=URL.createObjectURL(clip)
      box.append(player)
    }
-   box.append(btn)
+   if(!remote)box.append(btn)
    $('#notes').append(box)
  })
  window.scrollTo(0,0)
