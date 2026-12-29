@@ -80,7 +80,12 @@ button:disabled{cursor:default;opacity:.65}
 .steps>div{padding:0 10%;font-weight:550}
 .steps>div+div{border-left:1px solid var(--line)}
 .steps small{display:block;margin-bottom:6px}
+.stack{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:20px 0 4px}
+.stack span{font-size:11px;font-weight:650;color:var(--muted);background:#fff4e2;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+#reviewLanguage{width:auto;min-width:150px;padding:8px 12px;margin:8px 0 0;border-radius:999px;font-size:14px;font-weight:650;background:#fff4e2;border-color:#d6c1b2}
+.pitch .primary{box-shadow:0 6px 16px #321c3926}
 footer{text-align:center;padding:12px 0 24px;font-weight:600}
+@media print{.stack{display:none!important}}
 #upload{border:1px dashed #aa958c;background:transparent}
 .fileHint{font-size:12px;color:var(--muted);text-align:center;margin:6px 0}
 .privacyNote{font-size:14px;color:var(--muted)}
