@@ -4,7 +4,7 @@ Compare two accounts of a job on a shared phone or with a temporary invitation. 
 
 A customer thinks ₹45,000 includes plywood. The carpenter means labour alone. Can they catch that difference before work starts?
 
-[Open DoRaay](https://doraay-ukai.o-aay.workers.dev/) · [Watch two screens resolve a ₹300 price gap](https://doraay-ukai.o-aay.workers.dev/day4.mp4) · [Watch a silent change-order walkthrough](https://doraay-ukai.o-aay.workers.dev/day3.mp4)
+[Open DoRaay](https://doraay-ukai.o-aay.workers.dev/) · [Watch the 2-minute final demo](https://doraay-ukai.o-aay.workers.dev/final-demo.mp4) · [Two-phone walkthrough](https://doraay-ukai.o-aay.workers.dev/day4.mp4) · [Change-order walkthrough](https://doraay-ukai.o-aay.workers.dev/day3.mp4)
 
 ## Compare from two phones
 

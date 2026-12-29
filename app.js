@@ -343,6 +343,7 @@ function showChanges(rows){
    host.append(undo)
  }
 }
+import {paintReview} from './review-language.mjs'
 function render(rows){
  showChanges(rows)
  const open=rows.filter(r=>r.status!=='same')
@@ -390,6 +391,7 @@ function render(rows){
      if(row.key==='price'&&row.status==='different')priceLens(card,row.sides.map(s=>s.value))
      if(row.status!=='same')card.append(element('p',row.question,'question'))
      const edit=element('button','▶  Listen & answer')
+     edit.dataset.clarify='true'
      edit.onclick=()=>{
        document.querySelectorAll('audio').forEach(a=>a.pause())
        clarify(row,notes,(sides,same,response)=>{
@@ -414,6 +416,13 @@ function render(rows){
  }
  clearCard()
  if(!remote&&open.length)$('#summary').textContent+=' Choose a highlighted topic, then Listen & answer.'
+ const select=$('#reviewLanguage'), langs=[...new Set(notes.map(n=>n.language))]
+ const previous=select.value
+ select.replaceChildren(...langs.map(code=>new Option(new Intl.DisplayNames([code==='od'?'or':code],{type:'language'}).of(code==='od'?'or':code),code)))
+ select.value=langs.includes(previous)?previous:notes[remote?.side??0].language
+ select.hidden=false
+ select.onchange=()=>paintReview(select.value,rows,intake[select.value])
+ select.onchange()
  if(!open.length)prepareCard(rows,notes,state,demo,(row,reason)=>{
    if(remote)return remote.reopen()
    state=revision(state)
@@ -512,6 +521,8 @@ async function runComparison(prepared){
  $('#sampleTag').hidden=!demo
  $('#sampleTag').textContent='SAMPLE   /   Fictional job'
  comparing=true
+ $('#reviewLanguage').hidden=true
+ $('#reviewLanguage').replaceChildren()
  $('#progress').hidden=true
  $('#comparison').replaceChildren()
  $('#notes').replaceChildren()

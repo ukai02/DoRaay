@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 const read=n=>readFileSync(n,'utf8').replace(/^\uFEFF/,'')
-const assets=Object.fromEntries(['index.html','style.css','review.mjs','app.js','resolve.mjs','card.mjs','scene.svg','story.mjs','check.mjs','history.mjs','languages.mjs','qr.mjs','pair.mjs','vault.mjs','explain.mjs'].map(n=>['/'+n,read(n)]))
+const assets=Object.fromEntries(['index.html','style.css','review.mjs','review-language.mjs','app.js','resolve.mjs','card.mjs','scene.svg','story.mjs','check.mjs','history.mjs','languages.mjs','qr.mjs','pair.mjs','vault.mjs','explain.mjs'].map(n=>['/'+n,read(n)]))
 const internal=n=>read(n).replace(/^export /gm,'')
 const server=read('server.mjs')
 const samples=server.slice(server.indexOf('const examples'),server.indexOf('const cache'))

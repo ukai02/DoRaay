@@ -40,6 +40,8 @@ for(const name of ['qr','pair','vault','explain']){
  assets['/'+name+'.mjs']=name+'.mjs'
  types['/'+name+'.mjs']='text/javascript'
 }
+assets['/review-language.mjs']='review-language.mjs'
+types['/review-language.mjs']='text/javascript'
 assets['/languages.mjs']='languages.mjs'
 types['/languages.mjs']='text/javascript'
 assets['/history.mjs']='history.mjs'
