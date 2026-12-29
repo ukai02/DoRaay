@@ -6,6 +6,18 @@ A customer thinks ₹45,000 includes plywood. The carpenter means labour alone. 
 
 [Open DoRaay](https://doraay-ukai.o-aay.workers.dev/) · [Watch the 2-minute final demo](https://doraay-ukai.o-aay.workers.dev/final-demo.mp4) · [Two-phone walkthrough](https://doraay-ukai.o-aay.workers.dev/day4.mp4) · [Change-order walkthrough](https://doraay-ukai.o-aay.workers.dev/day3.mp4)
 
+## Sarvam AI integrations
+
+- **Sarvam 105B on Token Factory (`v2/chat/completions`)** — Independent structured extraction of work, price, materials, advance, and deadline with exact source-quote verification.
+- **Sarvam Prism (`v2/systemone`, `/prism`)** — Decisions API classification for materials inclusion, pricing basis, and ambiguity risk score with calibrated probabilities.
+- **Saaras v4 (`speech-to-text`, `/transcribe`)** — Transcribes short voice notes and uploaded clips across English and 10 Indian languages.
+- **Dictate (`v2/dictate`, `/dictate`)** — Cleaned short-clip dictation with trade vocabulary (`plywood`, `labour`, `wardrobe`, `per foot`, `advance`).
+- **Sarvam Translate (`translate`)** — Localized review screens, clarification prompts, and bilingual agreement cards.
+- **Bulbul v4 Flash (`text-to-speech`)** — Spoken intake instructions, sample voices, clarification questions, and agreement card read-back.
+- **Document AI (`doc-ai/v1/job`, `/quote`)** — Reads written quotation photos (JPG/PNG up to 3 MB) to compare against spoken accounts.
+
+*(Hosted Sarvam workspaces such as Voice Agents, Content Studio, and Cowork are not integrated.)*
+
 ## Compare from two phones
 
 - Select **Invite a second phone** to create a 30-minute comparison. Use Copy invite, the locally generated QR code or the WhatsApp link to invite the worker. Each link acts as a role, so share only the worker link and keep the customer URL private. Anyone with a role link can use that role. This does not authenticate a person.

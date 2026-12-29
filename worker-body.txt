@@ -43,6 +43,15 @@ try{
   return send(JSON.stringify(result),200,'application/json')
  }
  if(pathname==='/answer')return send(JSON.stringify(await workAnswer(await req.json(),lang,sarvam)),200,'application/json')
+ if(pathname==='/prism'){
+  const body=await req.text()
+  if(body.length>4000)return send('Too long',413)
+  return send(JSON.stringify(await checkWithPrism(JSON.parse(body).note,sarvam)),200,'application/json')
+ }
+ if(pathname==='/dictate'){
+  const clip=await req.blob()
+  return send(JSON.stringify(await dictateClip(clip,lang,sarvam)),200,'application/json')
+ }
  if(pathname==='/compare'){
   const notes=await req.json()
   if(!Array.isArray(notes)||notes.length!==2||notes.some(n=>typeof n!=='string'||!n.trim()||n.length>2000))return send('Invalid notes',400)

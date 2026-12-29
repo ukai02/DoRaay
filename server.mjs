@@ -1,6 +1,8 @@
 import {createServer} from 'node:http'
 import {readQuote} from './quote.mjs'
 import {compare} from './compare.mjs'
+import {checkWithPrism} from './prism.mjs'
+import {dictateClip} from './dictate.mjs'
 import {guide,workAnswer,topics,readback} from './guide.mjs'
 import {readFile} from 'node:fs/promises'
 
@@ -107,6 +109,25 @@ createServer(async(req,res)=>{
         if(data.length>1200)return send(413,'Answer too long')
       }
       return send(200,JSON.stringify(await (pathname==='/answer'?workAnswer:readback)(JSON.parse(data),lang,sarvam)),'application/json')
+    }
+    if(pathname==='/prism'){
+      let raw=''
+      req.setEncoding('utf8')
+      for await(const chunk of req){raw+=chunk;if(raw.length>4000)return send(413,'Note too long')}
+      const {note}=JSON.parse(raw)
+      return send(200,JSON.stringify(await checkWithPrism(note,sarvam)),'application/json')
+    }
+    if(pathname==='/dictate'){
+      const mime=req.headers['content-type']?.split(';')[0]
+      const chunks=[]
+      let size=0
+      for await(const chunk of req){
+        size+=chunk.length
+        if(size>4000000)return send(413,'Audio too large.')
+        chunks.push(chunk)
+      }
+      if(!size)return send(400,'No audio received.')
+      return send(200,JSON.stringify(await dictateClip(new Blob(chunks,{type:mime}),lang,sarvam)),'application/json')
     }
     if(pathname==='/compare'){
       const chunks=[]

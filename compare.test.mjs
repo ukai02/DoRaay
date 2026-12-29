@@ -35,6 +35,9 @@ test('impossible and ambiguous dates stay unclear',async()=>{
 })
 test('explicit English and Tamil finish sentences survive missing model output',async()=>{
  const rows=await compare(['Paint included. Finish by 15 January.','கூலி மட்டும். ஜனவரி 20 அன்று முடிக்க வேண்டும்.'],empty)
+ assert.equal(rows[2].status,'different')
+ assert.equal(rows[2].sides[1].value,'excluded')
+ assert.equal(rows[2].sides[1].quote,'கூலி மட்டும்')
  assert.equal(rows[4].status,'different')
  assert.deepEqual(rows[4].sides.map(s=>s.value),['01-15','01-20'])
 })
